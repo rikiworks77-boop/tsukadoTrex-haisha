@@ -1096,7 +1096,29 @@
         window.updateCarAttendanceCell = function(carId, schedId, field, val) { 
             const team = window.appData.teams[window.appData.currentTeam]; 
             if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][carId]) team.carAttendanceData[schedId][carId] = { status: 'absent' }; 
-            team.carAttendanceData[schedId][carId][field] = val; window.saveDataOnly(); 
+            team.carAttendanceData[schedId][carId][field] = val; 
+            if (field === 'status' && val === 'double_circle') {
+                const sched = (team.schedules || []).find(s => s.id === schedId);
+                const mc = (window.appData.masterCars || []).find(m => m.id === carId);
+                if (sched) {
+                    ['tripTo', 'tripFrom'].forEach(tKey => {
+                        const car = sched[tKey]?.cars?.find(c => c.masterId === carId);
+                        if (car) {
+                            car.isGearCar = true;
+                            if (mc && mc.driver) {
+                                if (!car.passengers) car.passengers = [];
+                                if (!car.passengers[0]) {
+                                    if (sched[tKey].optOut) sched[tKey].optOut = sched[tKey].optOut.filter(n => n !== mc.driver);
+                                    if (sched[tKey].selfTransport) sched[tKey].selfTransport = sched[tKey].selfTransport.filter(n => n !== mc.driver);
+                                    (sched[tKey].cars || []).forEach(c => { if(c.passengers) c.passengers = c.passengers.map(p => p === mc.driver ? null : p); });
+                                    car.passengers[0] = mc.driver;
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+            window.saveDataOnly(); 
         };
 
         window.renderParentDutyTable = function() {
@@ -1420,6 +1442,9 @@
                         newCars.push(existing);
                     } else {
                         let newPas = new Array(mc.capacity).fill(null);
+                        if (isDoubleCircle && mc.driver && !(sched[tripKey].optOut || []).includes(mc.driver)) {
+                            newPas[0] = mc.driver;
+                        }
                         newCars.push({ id: mc.id + '_' + tName + '_' + Date.now(), masterId: mc.id, owner: mc.owner, capacity: mc.capacity, gearSeats: mc.gearSeats || 3, passengers: newPas, isActive: true, isGearCar: isDoubleCircle });
                     }
                 });
@@ -1428,7 +1453,27 @@
         }
 
         window.toggleCarActive = function(carId, isActive) { const sched = getCurrentSchedule(); const tripData = window.appData.currentTrip === 'to' ? sched.tripTo : sched.tripFrom; const car = tripData.cars.find(c => c.id === carId); if(car) car.isActive = isActive; window.triggerUpdate(); };
-        window.toggleGearCar = function(carId, isGearCar) { const sched = getCurrentSchedule(); const tripData = window.appData.currentTrip === 'to' ? sched.tripTo : sched.tripFrom; const car = tripData.cars.find(c => c.id === carId); if(car) car.isGearCar = isGearCar; window.triggerUpdate(); };
+        window.toggleGearCar = function(carId, isGearCar) { 
+            const sched = getCurrentSchedule(); 
+            const tripData = window.appData.currentTrip === 'to' ? sched.tripTo : sched.tripFrom; 
+            const car = tripData.cars.find(c => c.id === carId); 
+            if(car) {
+                car.isGearCar = isGearCar;
+                if (isGearCar) {
+                    const mc = (window.appData.masterCars || []).find(m => m.id === car.masterId);
+                    if (mc && mc.driver) {
+                        if (!car.passengers) car.passengers = [];
+                        if (!car.passengers[0]) {
+                            if (tripData.optOut) tripData.optOut = tripData.optOut.filter(n => n !== mc.driver);
+                            if (tripData.selfTransport) tripData.selfTransport = tripData.selfTransport.filter(n => n !== mc.driver);
+                            (tripData.cars || []).forEach(c => { if(c.passengers) c.passengers = c.passengers.map(p => p === mc.driver ? null : p); });
+                            car.passengers[0] = mc.driver;
+                        }
+                    }
+                }
+            }
+            window.triggerUpdate(); 
+        };
         window.updateCarCapacityTemp = function(carId, val) { const sched = getCurrentSchedule(); const tripData = window.appData.currentTrip === 'to' ? sched.tripTo : sched.tripFrom; const car = tripData.cars.find(c => c.id === carId); if(car) car.capacity = parseInt(val) || 7; window.triggerUpdate(); };
         window.updateCarGearTemp = function(carId, val) { const sched = getCurrentSchedule(); const tripData = window.appData.currentTrip === 'to' ? sched.tripTo : sched.tripFrom; const car = tripData.cars.find(c => c.id === carId); if(car) car.capacity = parseInt(val) || 3; window.triggerUpdate(); };
         window.toggleDutyAssignment = function(role, memberName, isAssigned) { const sched = getCurrentSchedule(); if(!sched.dutyAssignments) sched.dutyAssignments = {};
@@ -1688,26 +1733,33 @@
             
             monthSchedules.forEach(s => { if(!s.dutyAssignments) s.dutyAssignments = {}; s.dutyAssignments['当番'] = []; });
             
-            let assignScores = {}; 
-            let attendanceCounts = {};
+                        let assignScores = {}; 
             
-            const getWeight = (schedId, memberName) => { const att = team.parentAttendanceData?.[schedId]?.[memberName]; const status = att ? att.status : 'absent'; if (['am', 'pm', 'triangle'].includes(status)) return 0.5; if (status === 'all') return 1.0; return 0; };
+            const getWeight = (schedId, memberName) => { const att = team.parentAttendanceData?.[schedId]?.[memberName]; const status = att ? att.status : 'absent'; if (['am', 'pm'].includes(status)) return 0.5; if (status === 'all') return 1.0; return 0; };
             
             dutyMembers.forEach(m => { 
                 assignScores[m.name] = 0; 
-                attendanceCounts[m.name] = 0;
+                m.availableDutyScore = 0;
                 monthSchedules.forEach(s => {
-                    attendanceCounts[m.name] += getWeight(s.id, m.name);
+                    const status = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'absent';
+                    if(['all', 'am', 'pm'].includes(status)) {
+                        const dutyPref = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
+                        if(dutyPref !== '×') m.availableDutyScore += getWeight(s.id, m.name);
+                    }
                 });
             });
             
-            let shuffledSchedules = [...monthSchedules];
-            for (let i = shuffledSchedules.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [shuffledSchedules[i], shuffledSchedules[j]] = [shuffledSchedules[j], shuffledSchedules[i]];
-            }
+            let sortedSchedules = [...monthSchedules].map(s => {
+                let availableCount = dutyMembers.filter(m => {
+                    const status = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'absent';
+                    if(!['all', 'am', 'pm'].includes(status)) return false;
+                    const dutyPref = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
+                    return dutyPref !== '×';
+                }).length;
+                return { sched: s, availableCount };
+            }).sort((a, b) => a.availableCount - b.availableCount).map(obj => obj.sched);
 
-            shuffledSchedules.forEach(s => {
+            sortedSchedules.forEach(s => {
                 let availableForToday = dutyMembers.filter(m => { 
                     const status = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'absent'; 
                     if(!['all', 'am', 'pm'].includes(status)) return false; 
@@ -1718,14 +1770,12 @@
                     return true; 
                 });
                 
-                availableForToday.sort((a, b) => { 
+                                availableForToday.sort((a, b) => { 
                     const scoreA = assignScores[a.name]; 
                     const scoreB = assignScores[b.name]; 
                     if (scoreA !== scoreB) return scoreA - scoreB; 
                     
-                    const attA = attendanceCounts[a.name];
-                    const attB = attendanceCounts[b.name];
-                    if (attA !== attB) return attA - attB;
+                    if (a.availableDutyScore !== b.availableDutyScore) return a.availableDutyScore - b.availableDutyScore;
                     
                     return Math.random() - 0.5; 
                 });
@@ -1908,8 +1958,18 @@
                     if (gearCars.length > 0) { 
                         t += `\n◆ 道具車 ◆\n`; 
                         gearCars.forEach(c => { 
+                            const effSeats = Math.max(1, c.capacity - (c.gearSeats || 3));
+                            let seatItems = [];
+                            for (let i = 0; i < effSeats; i++) {
+                                if (c.passengers && c.passengers[i]) {
+                                    seatItems.push(getFormattedNameForLine(c.passengers[i]));
+                                } else {
+                                    seatItems.push('🔵');
+                                }
+                            }
+                            const passStr = seatItems.join('・');
                             const carName = c.owner.endsWith('号') ? c.owner : c.owner + '号'; 
-                            t += `${carName}\n`; 
+                            t += `●${carName}／${passStr}\n`; 
                         }); 
                     }
                     
@@ -1992,7 +2052,9 @@
                     else status = team.parentAttendanceData?.[sched.id]?.[m.name]?.status || 'absent';
                     let isAtt = m.role === 'player' ? ['all', 'am', 'pm'].includes(status) : ['all', 'am', 'pm'].includes(status);
                     
-                    if (!isAtt) { 
+                    const isRidingCar = (sched.tripTo?.cars || []).some(c => c.isActive && c.passengers && c.passengers.includes(m.name)) ||
+                                        (sched.tripFrom?.cars || []).some(c => c.isActive && c.passengers && c.passengers.includes(m.name));
+                    if (!isAtt && !isRidingCar) { 
                         if (m.role === 'player' || (m.role === 'staff' && !['代表', '副代表'].includes(m.staffRole))) { absents.push(m.name); } 
                     }
                     const inTo = (sched.tripTo?.selfTransport || []).includes(m.name); 
@@ -2068,7 +2130,7 @@
 
                     if (mc) {
                         const driverName = mc.driver;
-                        if (driverName && attendingMembers.some(m => m.name === driverName)) {
+                        if (driverName && (car.isGearCar || attendingMembers.some(m => m.name === driverName))) {
                             car.passengers[0] = driverName;
                             assignedNames.add(driverName);
                         }

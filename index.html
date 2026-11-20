@@ -68,6 +68,20 @@
             <div id="att-content-player" class="space-y-6">
                 <div class="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
                     <h3 class="font-black text-slate-800 text-sm mb-3 pb-2 border-b border-slate-100">⚾ 選手 出欠確認（学年別） ＆ 備考</h3>
+                    
+                    <div id="attendance-player-monthly-settings" class="mb-4 pb-4 border-b border-slate-100 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">【締め切り】</label>
+                                <input type="text" id="monthly-player-deadline-input" placeholder="例: 10月20日" onchange="window.updateMonthlySetting('deadline', this.value, 'player')" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">【特記事項（行事など自由記入）】</label>
+                                <input type="text" id="monthly-player-notes-input" placeholder="例: 10月25日は▲▲小運動会等" onchange="window.updateMonthlySetting('notes', this.value, 'player')" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none font-bold">
+                            </div>
+                        </div>
+                    </div>
+
                     <div id="attendance-player-container" class="space-y-6"></div>
                 </div>
             </div>
@@ -79,11 +93,11 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">【締め切り】</label>
-                                <input type="text" id="monthly-deadline-input" placeholder="例: 10月20日" onchange="window.updateMonthlySetting('deadline', this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none font-bold">
+                                <input type="text" id="monthly-deadline-input" placeholder="例: 10月20日" onchange="window.updateMonthlySetting('deadline', this.value, 'parent')" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none font-bold">
                             </div>
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">【特記事項（行事など自由記入）】</label>
-                                <input type="text" id="monthly-notes-input" placeholder="例: 10月25日は▲▲小運動会等" onchange="window.updateMonthlySetting('notes', this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none font-bold">
+                                <input type="text" id="monthly-notes-input" placeholder="例: 10月25日は▲▲小運動会等" onchange="window.updateMonthlySetting('notes', this.value, 'parent')" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none font-bold">
                             </div>
                         </div>
                     </div>
@@ -98,6 +112,20 @@
             <div id="att-content-car" class="space-y-6 hidden">
                 <div class="bg-white p-5 rounded-2xl shadow-md border border-slate-200">
                     <h3 class="font-black text-slate-800 text-sm mb-3 pb-2 border-b border-slate-100">🚗 車両出動可否の確認</h3>
+                    
+                    <div id="attendance-car-monthly-settings" class="mb-4 pb-4 border-b border-slate-100 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">【締め切り】</label>
+                                <input type="text" id="monthly-car-deadline-input" placeholder="例: 10月20日" onchange="window.updateMonthlySetting('deadline', this.value, 'car')" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none font-bold">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">【特記事項（行事など自由記入）】</label>
+                                <input type="text" id="monthly-car-notes-input" placeholder="例: 10月25日は▲▲小運動会等" onchange="window.updateMonthlySetting('notes', this.value, 'car')" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none font-bold">
+                            </div>
+                        </div>
+                    </div>
+
                     <div id="attendance-car-table" class="overflow-auto max-h-[500px] border rounded-xl shadow-inner"></div>
                 </div>
             </div>
@@ -1029,12 +1057,23 @@
             }
         };
 
-        window.updateMonthlySetting = function(field, val) {
+        window.updateMonthlySetting = function(field, val, subTab = 'parent') {
             const team = window.appData.teams[window.appData.currentTeam];
             const currentMonth = window.appData.currentPublicMonth;
+            if(!team || !currentMonth) return;
             if(!team.monthlySettings) team.monthlySettings = {};
-            if(!team.monthlySettings[currentMonth]) team.monthlySettings[currentMonth] = { deadline: '', notes: '' };
-            team.monthlySettings[currentMonth][field] = val;
+            if(!team.monthlySettings[currentMonth]) {
+                team.monthlySettings[currentMonth] = { deadline: '', notes: '', playerDeadline: '', playerNotes: '', carDeadline: '', carNotes: '' };
+            }
+            if (subTab === 'player') {
+                const key = field === 'deadline' ? 'playerDeadline' : 'playerNotes';
+                team.monthlySettings[currentMonth][key] = val;
+            } else if (subTab === 'car') {
+                const key = field === 'deadline' ? 'carDeadline' : 'carNotes';
+                team.monthlySettings[currentMonth][key] = val;
+            } else {
+                team.monthlySettings[currentMonth][field] = val;
+            }
             window.saveDataOnly();
         };
 
@@ -1219,7 +1258,18 @@
             const playerContainerEl = document.getElementById('attendance-player-container'); const parentContainerEl = document.getElementById('attendance-parent-container'); const carTableEl = document.getElementById('attendance-car-table');
             if(!team || !monthTabsEl) return;
             const targetAllSchedules = (team.schedules || []);
-            if(targetAllSchedules.length === 0) { monthTabsEl.innerHTML = ''; if(dutyTableEl) dutyTableEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">対象の日程がありません。</div>'; if(playerContainerEl) playerContainerEl.innerHTML = ''; if(parentContainerEl) parentContainerEl.innerHTML = ''; if(carTableEl) carTableEl.innerHTML = ''; return; }
+            if(targetAllSchedules.length === 0) {
+                monthTabsEl.innerHTML = '';
+                if(dutyTableEl) dutyTableEl.innerHTML = '<div class="text-xs text-slate-400 text-center py-6">対象の日程がありません。</div>';
+                if(playerContainerEl) playerContainerEl.innerHTML = '';
+                if(parentContainerEl) parentContainerEl.innerHTML = '';
+                if(carTableEl) carTableEl.innerHTML = '';
+                ['monthly-player-deadline-input', 'monthly-player-notes-input', 'monthly-deadline-input', 'monthly-notes-input', 'monthly-car-deadline-input', 'monthly-car-notes-input'].forEach(id => {
+                    const el = document.getElementById(id);
+                    if(el) el.value = '';
+                });
+                return;
+            }
 
             let monthlyGroups = {}; targetAllSchedules.forEach(s => { if(s.date && s.date.length >= 7) { const mKey = s.date.slice(0, 7); if(!monthlyGroups[mKey]) monthlyGroups[mKey] = []; monthlyGroups[mKey].push(s); } });
             const monthKeys = Object.keys(monthlyGroups).sort(); if(!window.appData.currentPublicMonth || !monthKeys.includes(window.appData.currentPublicMonth)) window.appData.currentPublicMonth = monthKeys[monthKeys.length - 1];
@@ -1297,9 +1347,16 @@
                 }
                 
                 if(!team.monthlySettings) team.monthlySettings = {};
-                if(!team.monthlySettings[currentMonth]) team.monthlySettings[currentMonth] = { deadline: '', notes: '' };
+                if(!team.monthlySettings[currentMonth]) {
+                    team.monthlySettings[currentMonth] = { deadline: '', notes: '', playerDeadline: '', playerNotes: '', carDeadline: '', carNotes: '' };
+                }
+                const mSet = team.monthlySettings[currentMonth];
+                const playerDlInput = document.getElementById('monthly-player-deadline-input'); const playerNotesInput = document.getElementById('monthly-player-notes-input');
+                if(playerDlInput) playerDlInput.value = mSet.playerDeadline || ''; if(playerNotesInput) playerNotesInput.value = mSet.playerNotes || '';
                 const dlInput = document.getElementById('monthly-deadline-input'); const notesInput = document.getElementById('monthly-notes-input');
-                if(dlInput) dlInput.value = team.monthlySettings[currentMonth].deadline || ''; if(notesInput) notesInput.value = team.monthlySettings[currentMonth].notes || '';
+                if(dlInput) dlInput.value = mSet.deadline || ''; if(notesInput) notesInput.value = mSet.notes || '';
+                const carDlInput = document.getElementById('monthly-car-deadline-input'); const carNotesInput = document.getElementById('monthly-car-notes-input');
+                if(carDlInput) carDlInput.value = mSet.carDeadline || ''; if(carNotesInput) carNotesInput.value = mSet.carNotes || '';
             }
 
             window.renderParentDutyTable();

@@ -1,0 +1,536 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>塚戸Tレックス 管理システム スマホ簡易マニュアル</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* 文字サイズ拡大モード */
+        body.text-large {
+            font-size: 1.125rem;
+        }
+        body.text-large .text-sm {
+            font-size: 1rem !important;
+            line-height: 1.65 !important;
+        }
+        body.text-large .text-xs {
+            font-size: 0.875rem !important;
+            line-height: 1.5 !important;
+        }
+        /* 横スクロールバー非表示（ナビ用） */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* アコーディオンの矢印回転 */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] .accordion-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        trex: {
+                            navy: '#0f172a',
+                            blue: '#1d4ed8',
+                            accent: '#2563eb',
+                            green: '#16a34a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 pb-24">
+
+    <!-- トップヘッダー -->
+    <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white px-4 pt-5 pb-4 shadow-md">
+        <div class="max-w-lg mx-auto">
+            <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="bg-blue-500/30 border border-blue-400/40 text-blue-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    <i class="fa-solid fa-mobile-screen-button mr-1"></i>スマホ簡易ガイド
+                </span>
+                <!-- 文字サイズ切替ボタン -->
+                <button onclick="toggleFontSize()" id="font-btn" class="bg-white/15 hover:bg-white/25 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-full border border-white/20 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-text-height"></i>
+                    <span id="font-btn-label">文字：標準</span>
+                </button>
+            </div>
+            <h1 class="text-xl font-black tracking-tight leading-snug">
+                塚戸Tレックス<br>
+                <span class="text-blue-300">チーム総合管理システム</span> 操作ガイド
+            </h1>
+            <p class="text-xs text-slate-300 mt-1.5 leading-relaxed">
+                出欠確認から当番決め・配車・LINE連絡までを自動化するシステムの要点まとめです。
+            </p>
+        </div>
+    </header>
+
+    <!-- 役割別フィルター（保護者 / 管理者 / すべて） -->
+    <div class="bg-white border-b border-slate-200 px-3 py-2.5">
+        <div class="max-w-lg mx-auto">
+            <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button onclick="setRoleFilter('all')" id="role-all" class="role-btn py-2 px-2 rounded-lg text-xs font-black bg-blue-600 text-white shadow-sm transition">
+                    すべて表示
+                </button>
+                <button onclick="setRoleFilter('parent')" id="role-parent" class="role-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 transition">
+                    保護者向け
+                </button>
+                <button onclick="setRoleFilter('admin')" id="role-admin" class="role-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 transition">
+                    管理者向け 🔒
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- スティッキー・クイック目次バー -->
+    <nav class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-lg mx-auto px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="quick-nav">
+            <a href="#prep" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">準備</a>
+            <a href="#step1" data-role="admin" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">①DB登録</a>
+            <a href="#step2" data-role="admin" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">②日程作成</a>
+            <a href="#step3" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">③出欠登録</a>
+            <a href="#step4" data-role="admin" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">④自動当番</a>
+            <a href="#step5" data-role="admin" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">⑤自動配車</a>
+            <a href="#step6" data-role="admin" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">⑥自転車・手伝い</a>
+            <a href="#step7" data-role="admin" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">⑦LINE共有</a>
+            <a href="#qa" class="nav-pill shrink-0 bg-slate-100 hover:bg-blue-50 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-full border border-slate-200">Q&A</a>
+        </div>
+    </nav>
+
+    <!-- メインコンテンツ -->
+    <main class="max-w-lg mx-auto px-4 pt-5 space-y-6">
+
+        <!-- 全体像（30秒でわかる仕組み） -->
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+            <h2 class="text-sm font-black text-slate-800 flex items-center gap-2 mb-3">
+                <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center text-xs"><i class="fa-solid fa-bolt"></i></span>
+                30秒でわかる！システムの仕組み
+            </h2>
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <div class="text-blue-600 text-lg mb-1"><i class="fa-solid fa-database"></i></div>
+                    <div class="text-xs font-black text-slate-800">1. DB登録</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">メンバー・車両を登録</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <div class="text-emerald-600 text-lg mb-1"><i class="fa-solid fa-calendar-check"></i></div>
+                    <div class="text-xs font-black text-slate-800">2. 出欠入力</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">調整さん感覚で出欠回答</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+                    <div class="text-amber-500 text-lg mb-1"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <div class="text-xs font-black text-slate-800">3. 自動作成</div>
+                    <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">当番・配車・LINE文生成</div>
+                </div>
+            </div>
+
+            <!-- 画面上部の3タブ図解 -->
+            <div class="mt-3 pt-3 border-t border-slate-100">
+                <p class="text-[11px] font-bold text-slate-500 mb-1.5">▼ アプリ上部の3つのタブを切り替えて使います</p>
+                <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl text-center text-[11px] font-bold">
+                    <div class="bg-blue-600 text-white py-1.5 px-1 rounded-lg shadow-sm">
+                        <i class="fa-regular fa-calendar-check block mb-0.5"></i>出欠登録<br><span class="text-[9px] font-normal">(調整さん)</span>
+                    </div>
+                    <div class="bg-white text-slate-700 py-1.5 px-1 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-users block mb-0.5 text-blue-600"></i>メンバー・車両DB<br><span class="text-[9px] text-amber-600">🔒管理者用</span>
+                    </div>
+                    <div class="bg-white text-slate-700 py-1.5 px-1 rounded-lg border border-slate-200">
+                        <i class="fa-solid fa-car block mb-0.5 text-rose-500"></i>日程調整・配車<br><span class="text-[9px] text-amber-600">🔒管理者用</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 【準備】ホーム画面に追加 -->
+        <section id="prep" class="scroll-mt-16 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="bg-blue-600 text-white text-xs font-black px-2.5 py-1 rounded-lg">準備</span>
+                <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">全員共通・最初だけ</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900">スマホのホーム画面に追加する</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                通常のアプリのように1タップで起動できるよう、ホーム画面にアイコンを追加してください。
+            </p>
+
+            <!-- OS切替タブ -->
+            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                <button onclick="switchOS('iphone')" id="btn-iphone" class="py-2 rounded-lg text-xs font-black bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-apple text-base"></i> iPhone (Safari)
+                </button>
+                <button onclick="switchOS('android')" id="btn-android" class="py-2 rounded-lg text-xs font-bold text-slate-500 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-android text-base text-green-600"></i> Android (Chrome)
+                </button>
+            </div>
+
+            <!-- iPhone手順 -->
+            <div id="os-iphone" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-sm">
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <p><strong>Safari</strong> でシステムのURLを開きます。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <p>画面下の<strong>「共有（四角に上矢印 <i class="fa-solid fa-arrow-up-from-bracket text-blue-600"></i>）」</strong>をタップ。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <p>下にスクロールして<strong>「ホーム画面に追加」</strong>をタップ。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                    <p>右上の<strong>「追加」</strong>をタップして完了！</p>
+                </div>
+            </div>
+
+            <!-- Android手順 -->
+            <div id="os-android" class="hidden bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-2 text-sm">
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-green-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <p><strong>Chrome</strong> でシステムのURLを開きます。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-green-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <p>画面右上の<strong>「⋮（メニューアイコン）」</strong>をタップ。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-green-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <p>リスト内の<strong>「ホーム画面に追加」</strong>をタップ。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-green-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+                    <p>確認画面で<strong>「追加」</strong>をタップして完了！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 1: 基本データの登録 -->
+        <section id="step1" data-role="admin" class="scroll-mt-16 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="bg-slate-800 text-white text-xs font-black px-2.5 py-1 rounded-lg">STEP 1</span>
+                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">🔒 メンバー・車両DB</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900">基本データの登録（初回・変更時のみ）</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                選手・保護者・スタッフ・車両の情報を登録します。ここで登録した内容が以降の出欠・自動配車にすべて反映されます。
+            </p>
+
+            <!-- 要点リスト -->
+            <div class="space-y-2.5">
+                <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-3">
+                    <h3 class="text-sm font-black text-blue-900 mb-1.5"><i class="fa-solid fa-user-plus mr-1"></i> メンバー登録のポイント</h3>
+                    <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                        <li><strong>担当可能な役割（保護者・スタッフ）：</strong><br><span class="text-xs text-slate-600 ml-4 block">「当番・スコアラー・球数・塁審・自転車引率」のうち<strong>チェックを入れた役割だけ</strong>出欠画面に表示されます。</span></li>
+                        <li><strong>基本自車移動：</strong><span class="text-xs text-slate-600">チェックすると配車時に自動で「自車移動枠」へ振り分けられます。</span></li>
+                        <li><strong>休部にする：</strong><span class="text-xs text-slate-600">出欠対象から外れ、LINE文には「休み」と出力されます。</span></li>
+                    </ul>
+                </div>
+
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3">
+                    <h3 class="text-sm font-black text-emerald-900 mb-1.5"><i class="fa-solid fa-car mr-1"></i> 車両マスター登録のポイント</h3>
+                    <ul class="text-sm text-slate-700 space-y-1.5 list-disc list-inside">
+                        <li>オーナー名、ドライバー、乗車定員、道具枠（通常3席）を登録。</li>
+                        <li><strong>固定同乗者：</strong><span class="text-xs text-slate-600">いつも一緒に乗る家族を設定すると自動配車で優先配置されます（助手席は保護者/スタッフ専用、選手は3番目の席以降）。</span></li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: 活動日程の作成 -->
+        <section id="step2" data-role="admin" class="scroll-mt-16 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="bg-slate-800 text-white text-xs font-black px-2.5 py-1 rounded-lg">STEP 2</span>
+                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">🔒 日程調整・配車</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900">月の活動日程を作成する</h2>
+            
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5 text-sm">
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <p>対象年月を選び、<span class="inline-block bg-indigo-600 text-white text-xs font-bold px-2 py-0.5 rounded">✨ 土日祝一括追加</span> をタップすると活動日が自動登録されます。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <p>日程ごとに<strong>「行先」</strong>や必要な<strong>「当番・お手伝い募集項目」</strong>（スコアラー・塁審など）にチェックを入れます。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+                    <p>移動手段（<strong>自動車移動</strong> / <strong>自転車移動</strong>）を選択します。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 3: 出欠登録（調整さん） -->
+        <section id="step3" class="scroll-mt-16 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="bg-blue-600 text-white text-xs font-black px-2.5 py-1 rounded-lg">STEP 3</span>
+                <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">出欠登録（調整さん）</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900">出欠・お手伝い・車両を入力する</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                画面上部の3つのサブタブを切り替えて入力します。特記事項は右端の「備考欄」に記入できます。
+            </p>
+
+            <!-- サブタブ解説 -->
+            <div class="grid grid-cols-3 gap-1.5 text-center text-xs font-bold">
+                <div class="bg-blue-600 text-white py-2 px-1 rounded-lg">⚾ 選手出欠</div>
+                <div class="bg-slate-100 text-slate-700 py-2 px-1 rounded-lg border border-slate-200">👨‍👩‍👧 保護者・手伝</div>
+                <div class="bg-slate-100 text-slate-700 py-2 px-1 rounded-lg border border-slate-200">🚗 車両可否</div>
+            </div>
+
+            <!-- 記号一覧 -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                <div class="text-xs font-black text-slate-700">プルダウンの記号とカウントルール</div>
+                <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                    <span class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded border border-emerald-200">○ 出席 (1回)</span>
+                    <span class="bg-amber-100 text-amber-800 px-2 py-1 rounded border border-amber-200">△ 午前 (0.5回)</span>
+                    <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded border border-orange-200">▲ 午後 (0.5回)</span>
+                    <span class="bg-rose-100 text-rose-800 px-2 py-1 rounded border border-rose-200">× 欠席</span>
+                    <span class="bg-slate-200 text-slate-700 px-2 py-1 rounded">調整中</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed pt-1">
+                    ※配車上は「○・△・▲」すべて出席扱い。<br>
+                    ※当番計算では<strong>終日＝1回、午前・午後＝0.5回</strong>として公平にカウントされます。
+                </p>
+            </div>
+
+            <!-- 注意点ボックス -->
+            <div class="bg-amber-50 border-l-4 border-amber-500 p-3 rounded-r-xl space-y-1.5">
+                <div class="text-xs font-black text-amber-900"><i class="fa-solid fa-triangle-exclamation mr-1"></i>入力時の2つの注意点</div>
+                <p class="text-xs text-amber-800 leading-relaxed">
+                    <strong>① 保護者の「お手伝い可否」が選べない時：</strong><br>
+                    上段の保護者出欠が「× 欠席」だと入力できません。先に出欠を「○ 出席」等に変更してください。
+                </p>
+                <p class="text-xs text-amber-800 leading-relaxed">
+                    <strong>② 過去の日付が見えない時：</strong><br>
+                    初期状態では今日以降のみ表示されます。右上の「過去日も表示」にチェックを入れると確認できます。
+                </p>
+            </div>
+        </section>
+
+        <!-- STEP 4: 当番の自動作成 -->
+        <section id="step4" data-role="admin" class="scroll-mt-16 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="bg-slate-800 text-white text-xs font-black px-2.5 py-1 rounded-lg">STEP 4</span>
+                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">🔒 日程調整・配車</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900">当番を自動作成する</h2>
+            <p class="text-sm text-slate-600 leading-relaxed">
+                「当番・手伝い」タブを開き、<span class="inline-block bg-indigo-600 text-white text-xs font-bold px-2 py-0.5 rounded">✨ 月間当番自動作成</span> をタップするだけで1ヶ月分の当番が自動抽選されます。
+            </p>
+
+            <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <summary class="text-xs font-black text-slate-700 flex items-center justify-between cursor-pointer">
+                    <span><i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>自動抽選のルールと微調整（タップで開く）</span>
+                    <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 transition-transform"></i>
+                </summary>
+                <ul class="mt-2.5 pt-2.5 border-t border-slate-200 text-xs text-slate-600 space-y-1.5 list-disc list-inside leading-relaxed">
+                    <li>全員が<strong>月1.0回ベース</strong>（1.5回以上が最小）になる組み合わせを自動採用します。</li>
+                    <li>押すたびに再抽選されるため、偏りがある場合は再度押すか、画面下の「割当状況（未割当・割当済）」を見ながら手動で調整してください。</li>
+                </ul>
+            </details>
+        </section>
+
+        <!-- STEP 5: 配車の自動割振 -->
+        <section id="step5" data-role="admin" class="scroll-mt-16 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="bg-slate-800 text-white text-xs font-black px-2.5 py-1 rounded-lg">STEP 5</span>
+                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">🔒 日程調整・配車</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900">配車を自動割り当てする（自動車）</h2>
+            
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5 text-sm">
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+                    <p>「配車・移動」タブで、出動可能な車両から<strong>使う車</strong>と<strong>「道具車」</strong>にチェックを入れます。</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="w-5 h-5 rounded-full bg-blue-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+                    <p><span class="inline-block bg-emerald-600 text-white text-xs font-bold px-2 py-0.5 rounded">✨ 自動割り当て</span> をタップすると、DBの固定同乗者や基本自車移動を反映して自動配置されます。</p>
+                </div>
+            </div>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900 leading-relaxed">
+                <strong>💡 ワンポイント：</strong> メインドライバーが欠席の車は運転席が空欄になります。出欠を「○」にするか、別の大人を運転席・助手席へ手動配置してください。
+            </div>
+        </section>
+
+        <!-- STEP 6: 自転車移動・お手伝いの手動調整 -->
+        <section id="step6" data-role="admin" class="scroll-mt-16 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="bg-slate-800 text-white text-xs font-black px-2.5 py-1 rounded-lg">STEP 6</span>
+                <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">🔒 手動調整項目</span>
+            </div>
+            <h2 class="text-lg font-black text-slate-900">自転車移動 ＆ お手伝いの手動設定</h2>
+
+            <div class="space-y-3 text-sm">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <h3 class="font-black text-slate-800 mb-1"><i class="fa-solid fa-bicycle text-emerald-600 mr-1"></i> 自転車移動の場合</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        学年ごとに<strong>「先導（基本スタッフ）」</strong>と<strong>「引率（自転車引率可のメンバーからチェック）」</strong>を選択し、下の「サポート車両兼道具車」にチェックを入れます。（必要時は「車列を設定する」で並び替え可能）
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <h3 class="font-black text-slate-800 mb-1"><i class="fa-solid fa-clipboard-check text-orange-500 mr-1"></i> お手伝い（スコアラー・塁審など）</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        「当番・手伝い」タブの枠内で、<span class="bg-blue-100 text-blue-700 font-bold px-1.5 py-0.5 rounded">希望○</span> や <span class="bg-amber-100 text-amber-700 font-bold px-1.5 py-0.5 rounded">午前</span> の表示を参考にチェックボックスを入れて確定します。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 7: LINEで共有 -->
+        <section id="step7" data-role="admin" class="scroll-mt-16 bg-gradient-to-br from-emerald-600 to-green-700 text-white rounded-2xl p-4 shadow-md space-y-3">
+            <div class="flex items-center justify-between">
+                <span class="bg-white text-green-700 text-xs font-black px-2.5 py-1 rounded-lg">STEP 7</span>
+                <span class="text-xs font-bold bg-black/20 px-2.5 py-0.5 rounded-full"><i class="fa-brands fa-line mr-1"></i>連絡・共有</span>
+            </div>
+            <h2 class="text-lg font-black">LINE用テキストを出力して共有する</h2>
+            <p class="text-sm text-green-50 leading-relaxed">
+                用途に合わせて2つの出力ボタンから自動生成された文章をコピーし、チームのLINEに貼り付けるだけで完了です！
+            </p>
+
+            <div class="grid grid-cols-1 gap-2 text-slate-800">
+                <div class="bg-white rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-black text-green-700">📅 1ヶ月分の当番をまとめて連絡</div>
+                        <div class="text-xs text-slate-500 mt-0.5">「当番・手伝い」タブの緑ボタン</div>
+                    </div>
+                    <span class="shrink-0 bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">月毎当番LINE出力</span>
+                </div>
+
+                <div class="bg-white rounded-xl p-3 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-black text-green-700">🚗 活動日ごとの配車・お手伝いを連絡</div>
+                        <div class="text-xs text-slate-500 mt-0.5">複数日程まとめて選択も可能</div>
+                    </div>
+                    <span class="shrink-0 bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">配車LINE出力</span>
+                </div>
+            </div>
+
+            <div class="bg-black/20 rounded-xl p-2.5 text-center text-xs font-bold">
+                出力画面で自由編集 ➔ <span class="underline">「クリップボードにコピー」</span> ➔ LINEに貼り付け！
+            </div>
+        </section>
+
+        <!-- よくある質問（Q&A） -->
+        <section id="qa" class="scroll-mt-16 bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-2.5">
+            <h2 class="text-base font-black text-slate-900 flex items-center gap-2 mb-1">
+                <span class="w-6 h-6 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-black">?</span>
+                困ったときのワンポイント Q&A
+            </h2>
+
+            <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <summary class="text-xs font-black text-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+                    <span>Q. 保護者のお手伝い欄で「○」などが選べません</span>
+                    <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 shrink-0 transition-transform"></i>
+                </summary>
+                <p class="mt-2 pt-2 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">
+                    <strong>A.</strong> 2つの原因が考えられます。<br>
+                    ① 上段の保護者出欠が「× 欠席」になっている（まず「○ 出席」等にしてください）。<br>
+                    ②「メンバー・車両DB」でその人の「担当可能な役割」にチェックが入っていない。
+                </p>
+            </details>
+
+            <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <summary class="text-xs font-black text-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+                    <span>Q. 配車画面で車やメンバーが出てきません</span>
+                    <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 shrink-0 transition-transform"></i>
+                </summary>
+                <p class="mt-2 pt-2 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">
+                    <strong>A.</strong> 「出欠登録（調整さん）」タブで、ステータスが「× 欠席」または「調整中」になっていると配車候補から除外されます。「○」「△」「▲」に変更すると表示されます。
+                </p>
+            </details>
+
+            <details class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                <summary class="text-xs font-black text-slate-800 flex items-center justify-between gap-2 cursor-pointer">
+                    <span>Q. 固定の家族を毎回手動で車に乗せるのが大変です</span>
+                    <i class="fa-solid fa-chevron-down accordion-icon text-slate-400 shrink-0 transition-transform"></i>
+                </summary>
+                <p class="mt-2 pt-2 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">
+                    <strong>A.</strong> 「メンバー・車両DB」の車両マスター登録で<strong>「固定同乗者」</strong>を設定しておくと、自動割り当て時に最初からその車に配置されます（欠席時は自動で除外されます）。
+                </p>
+            </details>
+        </section>
+
+    </main>
+
+    <!-- 右下：トップへ戻るフローティングボタン -->
+    <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="ページ上部へ戻る" class="fixed bottom-5 right-4 z-40 w-11 h-11 rounded-full bg-slate-900/90 text-white shadow-lg border border-slate-700 flex items-center justify-center active:scale-90 transition">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 文字サイズ切替（標準 / 大）
+        let isLargeText = false;
+        function toggleFontSize() {
+            isLargeText = !isLargeText;
+            document.body.classList.toggle('text-large', isLargeText);
+            document.getElementById('font-btn-label').textContent = isLargeText ? '文字：大' : '文字：標準';
+        }
+
+        // iPhone / Android 手順切替
+        function switchOS(os) {
+            const btnIphone = document.getElementById('btn-iphone');
+            const btnAndroid = document.getElementById('btn-android');
+            const boxIphone = document.getElementById('os-iphone');
+            const boxAndroid = document.getElementById('os-android');
+
+            if (os === 'iphone') {
+                btnIphone.className = 'py-2 rounded-lg text-xs font-black bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5';
+                btnAndroid.className = 'py-2 rounded-lg text-xs font-bold text-slate-500 transition flex items-center justify-center gap-1.5';
+                boxIphone.classList.remove('hidden');
+                boxAndroid.classList.add('hidden');
+            } else {
+                btnAndroid.className = 'py-2 rounded-lg text-xs font-black bg-white text-slate-900 shadow-sm transition flex items-center justify-center gap-1.5';
+                btnIphone.className = 'py-2 rounded-lg text-xs font-bold text-slate-500 transition flex items-center justify-center gap-1.5';
+                boxAndroid.classList.remove('hidden');
+                boxIphone.classList.add('hidden');
+            }
+        }
+
+        // 役割別フィルター（すべて / 保護者向け / 管理者向け）
+        function setRoleFilter(role) {
+            // ボタン見た目更新
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.className = 'role-btn py-2 px-2 rounded-lg text-xs font-bold text-slate-600 hover:bg-white/60 transition';
+            });
+            const activeBtn = document.getElementById('role-' + role);
+            activeBtn.className = 'role-btn py-2 px-2 rounded-lg text-xs font-black bg-blue-600 text-white shadow-sm transition';
+
+            // 管理者専用セクションと目次ピルの表示/非表示
+            const adminElements = document.querySelectorAll('[data-role="admin"]');
+            adminElements.forEach(el => {
+                if (role === 'parent') {
+                    el.classList.add('hidden');
+                } else {
+                    el.classList.remove('hidden');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+```

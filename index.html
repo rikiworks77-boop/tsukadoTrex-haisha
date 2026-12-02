@@ -482,21 +482,21 @@
     </div>
     
     <div id="line-copy-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-0 sm:p-4 z-50">
-        <div class="bg-white w-full sm:w-[600px] h-full sm:h-auto max-h-[100dvh] sm:max-h-[90vh] rounded-none sm:rounded-2xl shadow-2xl overflow-y-auto p-4 sm:p-6 mx-auto space-y-4 flex flex-col">
+        <div class="bg-white w-full sm:w-[680px] h-full sm:h-[88vh] max-h-[100dvh] sm:max-h-[92vh] rounded-none sm:rounded-2xl shadow-2xl overflow-y-auto p-4 sm:p-6 mx-auto space-y-4 flex flex-col">
             <h3 class="text-lg font-black text-blue-900">個別LINE出力</h3>
-            <div id="line-copy-config-area" class="space-y-4 flex flex-col">
+            <div id="line-copy-config-area" class="space-y-4 flex flex-col flex-1">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">出欠表のURL等（任意・上部に表示されます）</label>
                     <input type="text" id="line-copy-url" placeholder="https://chouseisan.com/..." class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3 py-2 text-sm outline-none">
                 </div>
-                <div class="overflow-y-auto border border-slate-200 rounded-xl p-3 bg-slate-50 max-h-56">
+                <div class="overflow-y-auto border border-slate-200 rounded-xl p-3 bg-slate-50 flex-1 max-h-80 sm:max-h-96">
                     <label class="block text-xs font-bold text-slate-600 mb-2">出力対象のスケジュール（現在表示中の月と、その前後1ヶ月）</label>
                     <div id="line-copy-sched-list" class="space-y-1.5"></div>
                 </div>
             </div>
-            <div id="line-copy-edit-area" class="hidden flex-col gap-2 flex-1 min-h-[250px]">
+            <div id="line-copy-edit-area" class="hidden flex-col gap-2 flex-1 min-h-[420px] sm:min-h-[500px]">
                 <label class="block text-xs font-bold text-slate-600">生成されたテキスト（自由に編集できます）</label>
-                <textarea id="line-copy-textarea" class="w-full flex-1 bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs outline-none resize-none shadow-inner leading-relaxed font-mono"></textarea>
+                <textarea id="line-copy-textarea" rows="22" class="w-full flex-1 min-h-[400px] sm:min-h-[480px] bg-slate-50 border border-slate-300 rounded-lg p-3.5 text-xs sm:text-sm outline-none resize-y shadow-inner leading-relaxed font-mono"></textarea>
             </div>
             <div class="flex gap-2 pt-2" id="line-copy-action-buttons">
                 <button type="button" id="btn-generate-line" onclick="window.generateLineTextForEdit()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow flex justify-center items-center gap-1">テキストを生成する</button><button type="button" id="btn-copy-line" onclick="window.copyLineText()" class="hidden flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow flex justify-center items-center gap-1">📋 クリップボードにコピー</button>
@@ -506,11 +506,11 @@
     </div>
 
     <div id="monthly-duty-line-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-0 sm:p-4 z-50">
-        <div class="bg-white w-full sm:w-[600px] h-full sm:h-auto max-h-[100dvh] sm:max-h-[90vh] rounded-none sm:rounded-2xl shadow-2xl overflow-y-auto p-4 sm:p-6 mx-auto space-y-4 flex flex-col">
+        <div class="bg-white w-full sm:w-[680px] h-full sm:h-[88vh] max-h-[100dvh] sm:max-h-[92vh] rounded-none sm:rounded-2xl shadow-2xl overflow-y-auto p-4 sm:p-6 mx-auto space-y-4 flex flex-col">
             <h3 class="text-lg font-black text-blue-900">📱 月毎当番LINE出力</h3>
-            <div class="flex flex-col gap-2 flex-1 min-h-[350px]">
+            <div class="flex flex-col gap-2 flex-1 min-h-[440px] sm:min-h-[520px]">
                 <label class="block text-xs font-bold text-slate-600">生成された月毎当番テキスト（編集可能）</label>
-                <textarea id="monthly-duty-textarea" class="w-full flex-1 bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs outline-none resize-none shadow-inner leading-relaxed font-mono"></textarea>
+                <textarea id="monthly-duty-textarea" rows="24" class="w-full flex-1 min-h-[420px] sm:min-h-[500px] bg-slate-50 border border-slate-300 rounded-lg p-3.5 text-xs sm:text-sm outline-none resize-y shadow-inner leading-relaxed font-mono"></textarea>
             </div>
             <div class="flex gap-2 pt-2">
                 <button type="button" onclick="window.copyMonthlyDutyText()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition shadow">📋 クリップボードにコピー</button>
@@ -1226,7 +1226,7 @@
                                 const isAssigned = (s.dutyAssignments && s.dutyAssignments[roleName] && s.dutyAssignments[roleName].includes(m.name));
                                 const boxClass = isAssigned ? "bg-yellow-100 border-yellow-400 rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-md w-28 whitespace-nowrap ring-1 ring-yellow-500" : "bg-slate-50 border rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-sm w-28 whitespace-nowrap";
                                 const titleClass = isAssigned ? "font-extrabold text-yellow-900 truncate" : "font-extrabold text-slate-700 truncate";
-                                html += `<div class="${boxClass}"><span class="${titleClass}">✔ ${roleName}</span><select onchange="window.updateDutyCell('${m.name}', '${s.id}', '${roleName}', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="×" ${curVal==='×'?'selected':''}>✕ 不可</option><option value="◯" ${curVal==='◯'?'selected':''}>〇 終日可</option><option value="午前" ${curVal==='午前'?'selected':''}>△ 午前可</option><option value="午後" ${curVal==='午後'?'selected':''}>▲ 午前可</option><option value="調整中" ${curVal==='調整中'?'selected':''}>調整中</option></select></div>`;
+                                html += `<div class="${boxClass}"><span class="${titleClass}">✔ ${roleName}</span><select onchange="window.updateDutyCell('${m.name}', '${s.id}', '${roleName}', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="×" ${curVal==='×'?'selected':''}>✕ 不可</option><option value="◯" ${curVal==='◯'?'selected':''}>〇 終日可</option><option value="午前" ${curVal==='午前'?'selected':''}>△ 午前可</option><option value="午後" ${curVal==='午後'?'selected':''}>▲ 午後可</option><option value="調整中" ${curVal==='調整中'?'selected':''}>調整中</option></select></div>`;
                             });
                             html += `</div></td>`;
                         }
@@ -1641,16 +1641,20 @@
 
         window.openUnassignedModal = function() {
             const sched = getCurrentSchedule(); const currentTeam = window.appData.currentTeam || 'A'; const teamMembers = (window.appData.members || []).filter(m => m.teams && m.teams.includes(currentTeam) && !m.isKyubu); const team = window.appData.teams[window.appData.currentTeam]; const tripData = window.appData.currentTrip === 'to' ? sched.tripTo : sched.tripFrom;
-            const unassigned = teamMembers.filter(m => { let assigned = (tripData.selfTransport && tripData.selfTransport.includes(m.name)) || false; if(!assigned) (tripData.cars || []).filter(c=>c.isActive).forEach(c => { if(c.passengers && c.passengers.includes(m.name)) assigned = true; }); return !assigned; });
+            const unassigned = teamMembers.filter(m => {
+                if (m.role === 'staff' && ['代表', '副代表'].includes(m.staffRole)) return false;
+                let assigned = (tripData.selfTransport && tripData.selfTransport.includes(m.name)) || false;
+                if(!assigned) (tripData.cars || []).filter(c=>c.isActive).forEach(c => { if(c.passengers && c.passengers.includes(m.name)) assigned = true; });
+                return !assigned;
+            });
             const targetSelect = document.getElementById('quick-target-member-select'); targetSelect.innerHTML = '<option value="">-- 未割当メンバーを選択 --</option>';
             unassigned.forEach(m => { 
                 let status = 'all';
                 if (m.role === 'player') status = team.attendanceData?.[sched.id]?.[m.name]?.status || 'all';
                 else status = team.parentAttendanceData?.[sched.id]?.[m.name]?.status || 'absent';
-                const isAtt = m.role === 'player' ? ['all', 'am', 'pm'].includes(status) : ['all', 'am', 'pm'].includes(status);
-                const isRep = ['代表', '副代表'].includes(m.staffRole);
+                const isAtt = ['all', 'am', 'pm'].includes(status);
                 const opt = document.createElement('option'); opt.value = m.name; 
-                opt.textContent = `${m.name} (${m.role === 'player' ? m.grade + '年' : (m.role === 'staff' ? m.staffRole : m.role)})${(!isAtt && !isRep) ? ' (欠席等)' : ''}`; 
+                opt.textContent = `${m.name} (${m.role === 'player' ? m.grade + '年' : (m.role === 'staff' ? m.staffRole : m.role)})${!isAtt ? ' (欠席等)' : ''}`; 
                 targetSelect.appendChild(opt); 
             });
             const carsGrid = document.getElementById('quick-assign-cars-grid'); carsGrid.innerHTML = '';
@@ -1729,17 +1733,21 @@
         window.closeLineCopyModal = function() { document.getElementById('line-copy-modal').classList.add('hidden'); document.getElementById('line-copy-modal').classList.remove('flex'); };
 
         window.copyLineText = function() {
-            const text = window.buildLineText();
+            const ta = document.getElementById('line-copy-textarea');
+            const text = (ta && ta.value.trim()) ? ta.value.trim() : window.buildLineText();
             if (!text) return;
 
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(text.trim()).then(() => {
                     alert('配車LINEテキストをクリップボードにコピーしました！');
                 }).catch(err => {
-                    console.error('コピー失敗:', err);
+                    if (ta) {
+                        ta.select();
+                        document.execCommand('copy');
+                        alert('配車LINEテキストをクリップボードにコピーしました！');
+                    }
                 });
             } else {
-                const ta = document.getElementById('line-copy-textarea');
                 if (ta) {
                     ta.value = text.trim();
                     ta.select();
@@ -1780,104 +1788,207 @@
         window.closeMonthlyDutyLineModal = function() { document.getElementById('monthly-duty-line-modal').classList.add('hidden'); document.getElementById('monthly-duty-line-modal').classList.remove('flex'); };
         window.copyMonthlyDutyText = function() { const ta = document.getElementById('monthly-duty-textarea'); ta.select(); document.execCommand('copy'); alert('月毎当番テキストをクリップボードにコピーしました！'); };
 
+        let lastMonthlyDutyPatternSig = '';
         window.autoAssignMonthlyDuty = function() {
-            if(!confirm('【月間当番の自動作成（出席少ない人優先＆上限2回）】\n月の全日程をランダムな順で割り当てます。\n※「月の出席日数が少ない人」から優先的に当番に割り当て、不公平感を解消します。（最大2.0回まで）\n（既存の手動割り当てはリセットされます）実行しますか？')) return;
+            if(!confirm('【月間当番の自動作成（公平性最大化・ベストパターン自動採用）】\n裏側で数百パターンを試算・採点し、\n・「1.0回未満（未割当・不足）」の人数が最小\n・「1.0回超（1.5回以上）」の人数が最小\nとなる最も公平な組み合わせを自動採用します。\n（※再クリックで同条件の別パターンに切り替えられます）\n（既存の手動割り当てはリセットされます）実行しますか？')) return;
             const team = window.appData.teams[window.appData.currentTeam]; const monthSchedules = getFilteredSchedulesForCurrentMonth();
             if(monthSchedules.length === 0) { alert('この月の活動日がありません。'); return; }
             const teamMembers = (window.appData.members || []).filter(m => m.teams && m.teams.includes(window.appData.currentTeam) && !m.isKyubu);
-            let dutyMembers = teamMembers.filter(m => { if(m.role !== 'parent') return false; const allowed = m.allowedDuties || ['当番', 'スコアラー', '球数カウント', '塁審', '自転車引率']; if(allowed.length === 1 && allowed[0] === 'NONE') return false; return allowed.includes('当番'); });
+            let dutyMembers = teamMembers.filter(m => {
+                if(m.role !== 'parent') return false;
+                const allowed = m.allowedDuties || ['当番', 'スコアラー', '球数カウント', '塁審', '自転車引率'];
+                if(allowed.length === 1 && allowed[0] === 'NONE') return false;
+                return allowed.includes('当番');
+            });
             if(dutyMembers.length === 0) { alert('当番可能な保護者が1人もいません。'); return; }
-            
-            monthSchedules.forEach(s => { if(!s.dutyAssignments) s.dutyAssignments = {}; s.dutyAssignments['当番'] = []; });
-            
-                        let assignScores = {}; 
-            
-            const getWeight = (schedId, memberName) => { const att = team.parentAttendanceData?.[schedId]?.[memberName]; const status = att ? att.status : 'absent'; if (['am', 'pm'].includes(status)) return 0.5; if (status === 'all') return 1.0; return 0; };
-            
-            dutyMembers.forEach(m => { 
-                assignScores[m.name] = 0; 
-                m.availableDutyScore = 0;
+
+            const getWeight = (schedId, memberName) => {
+                const att = team.parentAttendanceData?.[schedId]?.[memberName];
+                const status = att ? att.status : 'absent';
+                if (['am', 'pm', 'triangle'].includes(status)) return 0.5;
+                if (status === 'all') return 1.0;
+                return 0;
+            };
+
+            const availScoreMap = {};
+            dutyMembers.forEach(m => {
+                availScoreMap[m.name] = 0;
                 monthSchedules.forEach(s => {
                     const status = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'absent';
                     if(['all', 'am', 'pm'].includes(status)) {
                         const dutyPref = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
-                        if(dutyPref !== '×') m.availableDutyScore += getWeight(s.id, m.name);
+                        if(dutyPref !== '×') availScoreMap[m.name] += getWeight(s.id, m.name);
                     }
                 });
             });
-            
-            let sortedSchedules = [...monthSchedules].map(s => {
-                let availableCount = dutyMembers.filter(m => {
-                    const status = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'absent';
-                    if(!['all', 'am', 'pm'].includes(status)) return false;
-                    const dutyPref = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
-                    return dutyPref !== '×';
-                }).length;
-                return { sched: s, availableCount };
-            }).sort((a, b) => a.availableCount - b.availableCount).map(obj => obj.sched);
 
-            sortedSchedules.forEach(s => {
-                let availableForToday = dutyMembers.filter(m => { 
-                    const status = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'absent'; 
-                    if(!['all', 'am', 'pm'].includes(status)) return false; 
-                    const dutyPref = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番']; 
-                    if(dutyPref === '×') return false; 
-                    const weight = getWeight(s.id, m.name);
-                    if (assignScores[m.name] + weight > 2.0) return false;
-                    return true; 
-                });
-                
-                                availableForToday.sort((a, b) => { 
-                    const scoreA = assignScores[a.name]; 
-                    const scoreB = assignScores[b.name]; 
-                    if (scoreA !== scoreB) return scoreA - scoreB; 
-                    
-                    if (a.availableDutyScore !== b.availableDutyScore) return a.availableDutyScore - b.availableDutyScore;
-                    
-                    return Math.random() - 0.5; 
-                });
-                
-                let assignedToday = [];
-                let coveredAM = false;
-                let coveredPM = false;
+            const currentSig = JSON.stringify(monthSchedules.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s => ({ id: s.id, d: (s.dutyAssignments?.['当番'] || []).slice().sort() })));
 
-                for (let i = 0; i < availableForToday.length && assignedToday.length < 2; i++) {
-                    const candidate = availableForToday[i];
-                    const dutyPref = team.dutyData?.[s.id]?.[candidate.name]?.roles?.['当番'];
-                    const status = team.parentAttendanceData?.[s.id]?.[candidate.name]?.status;
-                    const isAMOnly = dutyPref === '午前' || status === 'am';
-                    const isPMOnly = dutyPref === '午後' || status === 'pm';
-                    const isAll = !isAMOnly && !isPMOnly;
+            const runSimulation = (mode) => {
+                let assignScores = {};
+                dutyMembers.forEach(m => { assignScores[m.name] = 0; });
 
-                    if (assignedToday.length === 1) {
-                        if (isAMOnly && !coveredPM) {
-                            const hasPMProviderLater = availableForToday.slice(i + 1).some(m => {
-                                const dp = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
-                                const st = team.parentAttendanceData?.[s.id]?.[m.name]?.status;
-                                return dp === '午後' || st === 'pm' || (!['午前', 'am'].includes(dp) && !['午前', 'am'].includes(st));
-                            });
-                            if (hasPMProviderLater) continue; 
+                let schedOrder = monthSchedules.map(s => {
+                    let availableCount = dutyMembers.filter(m => {
+                        const status = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'absent';
+                        if(!['all', 'am', 'pm'].includes(status)) return false;
+                        const dutyPref = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
+                        return dutyPref !== '×';
+                    }).length;
+                    const jitter = mode === 0 ? 0 : (Math.random() - 0.5) * (mode === 1 ? 1.5 : 4.0);
+                    return { sched: s, sortKey: availableCount + jitter };
+                }).sort((a, b) => a.sortKey - b.sortKey).map(obj => obj.sched);
+
+                let plan = {};
+                let unfilledDays = 0;
+
+                schedOrder.forEach(s => {
+                    let availableForToday = dutyMembers.filter(m => {
+                        const status = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'absent';
+                        if(!['all', 'am', 'pm'].includes(status)) return false;
+                        const dutyPref = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
+                        if(dutyPref === '×') return false;
+                        const weight = getWeight(s.id, m.name);
+                        if (assignScores[m.name] + weight > 2.0 + 1e-9) return false;
+                        return true;
+                    });
+
+                    const randNoise = {};
+                    availableForToday.forEach(m => { randNoise[m.name] = Math.random(); });
+
+                    availableForToday.sort((a, b) => {
+                        const scoreA = assignScores[a.name];
+                        const scoreB = assignScores[b.name];
+                        const underA = scoreA < 1.0 - 1e-9 ? 0 : 1;
+                        const underB = scoreB < 1.0 - 1e-9 ? 0 : 1;
+                        if (underA !== underB) return underA - underB;
+                        if (Math.abs(scoreA - scoreB) > 1e-9) return scoreA - scoreB;
+                        if (mode !== 2 && Math.abs(availScoreMap[a.name] - availScoreMap[b.name]) > 1e-9) {
+                            return availScoreMap[a.name] - availScoreMap[b.name];
                         }
-                        if (isPMOnly && !coveredAM) {
-                            const hasAMProviderLater = availableForToday.slice(i + 1).some(m => {
-                                const dp = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
-                                const st = team.parentAttendanceData?.[s.id]?.[m.name]?.status;
-                                return dp === '午前' || st === 'am' || (!['午後', 'pm'].includes(dp) && !['午後', 'pm'].includes(st));
-                            });
-                            if (hasAMProviderLater) continue;
+                        return randNoise[a.name] - randNoise[b.name];
+                    });
+
+                    let assignedToday = [];
+                    let coveredAM = false;
+                    let coveredPM = false;
+
+                    for (let i = 0; i < availableForToday.length && assignedToday.length < 2; i++) {
+                        const candidate = availableForToday[i];
+                        const dutyPref = team.dutyData?.[s.id]?.[candidate.name]?.roles?.['当番'];
+                        const status = team.parentAttendanceData?.[s.id]?.[candidate.name]?.status;
+                        const isAMOnly = dutyPref === '午前' || status === 'am';
+                        const isPMOnly = dutyPref === '午後' || status === 'pm';
+                        const isAll = !isAMOnly && !isPMOnly;
+
+                        if (assignedToday.length === 1) {
+                            if (isAMOnly && !coveredPM) {
+                                const hasPMProviderLater = availableForToday.slice(i + 1).some(m => {
+                                    const dp = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
+                                    const st = team.parentAttendanceData?.[s.id]?.[m.name]?.status;
+                                    return dp === '午後' || st === 'pm' || (!['午前', 'am'].includes(dp) && !['午前', 'am'].includes(st));
+                                });
+                                if (hasPMProviderLater) continue;
+                            }
+                            if (isPMOnly && !coveredAM) {
+                                const hasAMProviderLater = availableForToday.slice(i + 1).some(m => {
+                                    const dp = team.dutyData?.[s.id]?.[m.name]?.roles?.['当番'];
+                                    const st = team.parentAttendanceData?.[s.id]?.[m.name]?.status;
+                                    return dp === '午前' || st === 'am' || (!['午後', 'pm'].includes(dp) && !['午後', 'pm'].includes(st));
+                                });
+                                if (hasAMProviderLater) continue;
+                            }
                         }
+
+                        assignedToday.push(candidate.name);
+                        assignScores[candidate.name] += getWeight(s.id, candidate.name);
+
+                        if (isAll) { coveredAM = true; coveredPM = true; }
+                        else if (isAMOnly) { coveredAM = true; }
+                        else if (isPMOnly) { coveredPM = true; }
                     }
+                    if (assignedToday.length === 0) unfilledDays += 2;
+                    else if (!coveredAM || !coveredPM) unfilledDays += 1;
+                    plan[s.id] = assignedToday;
+                });
 
-                    assignedToday.push(candidate.name);
-                    assignScores[candidate.name] += getWeight(s.id, candidate.name);
-                    
-                    if (isAll) { coveredAM = true; coveredPM = true; }
-                    else if (isAMOnly) { coveredAM = true; }
-                    else if (isPMOnly) { coveredPM = true; }
+                let under1Count = 0;
+                let zeroCount = 0;
+                let shortfallSum = 0;
+                let over1Count = 0;
+                let over15Count = 0;
+                let varianceSum = 0;
+
+                dutyMembers.forEach(m => {
+                    const sc = Math.round(assignScores[m.name] * 10) / 10;
+                    if (sc < 1.0) {
+                        under1Count++;
+                        shortfallSum += (1.0 - sc);
+                        if (sc === 0) zeroCount++;
+                    }
+                    if (sc > 1.0) {
+                        over1Count++;
+                        if (sc > 1.5) over15Count++;
+                    }
+                    varianceSum += (sc - 1.0) * (sc - 1.0);
+                });
+
+                const sig = JSON.stringify(monthSchedules.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s => ({ id: s.id, d: (plan[s.id] || []).slice().sort() })));
+
+                return {
+                    plan,
+                    sig,
+                    metrics: { unfilledDays, under1Count, zeroCount, shortfallSum, over1Count, over15Count, varianceSum }
+                };
+            };
+
+            const compareResults = (a, b) => {
+                const ma = a.metrics, mb = b.metrics;
+                if (ma.unfilledDays !== mb.unfilledDays) return ma.unfilledDays - mb.unfilledDays;
+                if (ma.under1Count !== mb.under1Count) return ma.under1Count - mb.under1Count;
+                if (ma.zeroCount !== mb.zeroCount) return ma.zeroCount - mb.zeroCount;
+                if (Math.abs(ma.shortfallSum - mb.shortfallSum) > 1e-6) return ma.shortfallSum - mb.shortfallSum;
+                if (ma.over1Count !== mb.over1Count) return ma.over1Count - mb.over1Count;
+                if (ma.over15Count !== mb.over15Count) return ma.over15Count - mb.over15Count;
+                if (Math.abs(ma.varianceSum - mb.varianceSum) > 1e-6) return ma.varianceSum - mb.varianceSum;
+                return 0;
+            };
+
+            const candidates = [];
+            const seenSigs = new Set();
+            const TRIALS = 400;
+            for (let t = 0; t < TRIALS; t++) {
+                const mode = t === 0 ? 0 : (t % 3 === 1 ? 1 : 2);
+                const res = runSimulation(mode);
+                if (!seenSigs.has(res.sig)) {
+                    seenSigs.add(res.sig);
+                    candidates.push(res);
                 }
-                s.dutyAssignments['当番'] = assignedToday;
+            }
+
+            candidates.sort(compareResults);
+
+            let chosen = candidates[0];
+            const activePrevSig = lastMonthlyDutyPatternSig || currentSig;
+            if (candidates.length > 1 && chosen.sig === activePrevSig) {
+                const altSameGrade = candidates.find(c => c.sig !== activePrevSig && compareResults(c, chosen) === 0);
+                if (altSameGrade) {
+                    chosen = altSameGrade;
+                } else {
+                    const altAny = candidates.find(c => c.sig !== activePrevSig);
+                    if (altAny) chosen = altAny;
+                }
+            }
+
+            lastMonthlyDutyPatternSig = chosen.sig;
+            monthSchedules.forEach(s => {
+                if(!s.dutyAssignments) s.dutyAssignments = {};
+                s.dutyAssignments['当番'] = chosen.plan[s.id] || [];
             });
-            window.triggerUpdate(); alert('月間の当番自動割り当て（出席少ない人優先＆上限ストッパー）が完了しました。');
+
+            const exact1Count = dutyMembers.length - chosen.metrics.under1Count - chosen.metrics.over1Count;
+            window.triggerUpdate();
+            alert(`【ベストパターン自動採用完了（${TRIALS}パターン試算）】\n・1.0回未満（未割当・不足）：${chosen.metrics.under1Count}名\n・1.0回（標準）：${exact1Count}名\n・1.0回超（1.5回以上）：${chosen.metrics.over1Count}名\n（※再クリックで別の組み合わせパターンへ切替できます）`);
         };
 
         window.updateMonthlyDutySummary = function() {
@@ -2153,6 +2264,7 @@
                 
                 const teamMembers = (window.appData.members || []).filter(m => m.teams && m.teams.includes(currentTeam) && !m.isKyubu);
                 const attendingMembers = teamMembers.filter(m => {
+                    if (m.role === 'staff' && ['代表', '副代表'].includes(m.staffRole)) return false;
                     let status = 'all';
                     if (m.role === 'player') {
                         status = team.attendanceData?.[sched.id]?.[m.name]?.status || 'all';
@@ -2374,6 +2486,7 @@
                     const useConvoyChecked = bikeSettings.useConvoy ? 'checked' : '';
 
                     const eligibleBikeMembers = staffAndParents.filter(m => {
+                        if (m.role === 'staff' && ['代表', '副代表'].includes(m.staffRole)) return false;
                         const attStatus = team.parentAttendanceData?.[sched.id]?.[m.name]?.status || 'absent';
                         if (!['all', 'am', 'pm'].includes(attStatus)) return false;
                         const dutyPref = team.dutyData?.[sched.id]?.[m.name]?.roles?.['自転車引率'];
@@ -2429,21 +2542,28 @@
                 transportContainer.innerHTML = tHtml;
             }
 
-            const unassignedAll = teamMembers.filter(m => { let assigned = (tripData.selfTransport && tripData.selfTransport.includes(m.name)) || false; if(!assigned) (tripData.cars || []).filter(c=>c.isActive).forEach(c => { if(c.passengers && c.passengers.includes(m.name)) assigned = true; }); return !assigned; });
-            let buckets = { attendingPlayers: { title: '1. 出席選手', items: [] }, dutyParents: { title: '2. 当番・手伝い保護者', items: [] }, attendingStaff: { title: '3. 出席スタッフ', items: [] }, otherAttending: { title: '4. その他出席者 (〇/▲)', items: [] }, reps: { title: '5. 代表・副代表', items: [] }, absent: { title: '6. 欠席・その他・未回答', items: [] } };
-            let eligibleMembersCount = 0;
+            const isExcludedRep = (m) => m.role === 'staff' && ['代表', '副代表'].includes(m.staffRole);
+            const isMemberAssigned = (mName) => {
+                if (tripData.selfTransport && tripData.selfTransport.includes(mName)) return true;
+                return (tripData.cars || []).filter(c => c.isActive).some(c => c.passengers && c.passengers.includes(mName));
+            };
+            const isMemberAttending = (m) => {
+                const status = m.role === 'player'
+                    ? (team.attendanceData?.[sched.id]?.[m.name]?.status || 'all')
+                    : (team.parentAttendanceData?.[sched.id]?.[m.name]?.status || 'absent');
+                return ['all', 'am', 'pm'].includes(status);
+            };
+
+            const eligibleTargetMembers = teamMembers.filter(m => !isExcludedRep(m) && isMemberAttending(m));
+            const assignedEligibleCount = eligibleTargetMembers.filter(m => isMemberAssigned(m.name)).length;
+            const unassignedEligibleCount = eligibleTargetMembers.length - assignedEligibleCount;
+
+            const unassignedAll = teamMembers.filter(m => !isExcludedRep(m) && !isMemberAssigned(m.name));
+            let buckets = { attendingPlayers: { title: '1. 出席選手', items: [] }, dutyParents: { title: '2. 当番・手伝い保護者', items: [] }, attendingStaff: { title: '3. 出席スタッフ', items: [] }, otherAttending: { title: '4. その他出席者 (〇/▲)', items: [] }, absent: { title: '5. 欠席・その他・未回答', items: [] } };
 
             unassignedAll.forEach(m => {
-                let status = 'all';
-                if (m.role === 'player') status = team.attendanceData?.[sched.id]?.[m.name]?.status || 'all';
-                else status = team.parentAttendanceData?.[sched.id]?.[m.name]?.status || 'absent';
-                let isAttending = m.role === 'player' ? ['all', 'am', 'pm'].includes(status) : ['all', 'am', 'pm'].includes(status);
-                let isRep = ['代表', '副代表'].includes(m.staffRole);
-                
-                if (isAttending || isRep) eligibleMembersCount++;
-                
-                if (isRep) { buckets.reps.items.push(m); }
-                else if (!isAttending) { buckets.absent.items.push(m); } 
+                const isAttending = isMemberAttending(m);
+                if (!isAttending) { buckets.absent.items.push(m); } 
                 else {
                     if (m.role === 'player') { buckets.attendingPlayers.items.push(m); } else if (m.role === 'staff') { buckets.attendingStaff.items.push(m); } 
                     else if (m.role === 'parent') { let isDuty = false; (sched.dutyRoles || []).forEach(r => { if (sched.dutyAssignments?.[r]?.includes(m.name)) isDuty = true; }); if (isDuty) buckets.dutyParents.items.push(m); else buckets.otherAttending.items.push(m); } 
@@ -2451,10 +2571,9 @@
                 }
             });
 
-            const currentlyAssignedCount = eligibleMembersCount - unassignedAll.filter(m => !buckets.absent.items.includes(m)).length;
-            const statTotalEl = document.getElementById('stat-total'); if(statTotalEl) statTotalEl.textContent = eligibleMembersCount + '名';
-            const statUnassignedEl = document.getElementById('stat-unassigned'); if(statUnassignedEl) statUnassignedEl.textContent = (eligibleMembersCount - currentlyAssignedCount) + '名';
-            const statAssignedEl = document.getElementById('stat-assigned'); if(statAssignedEl) statAssignedEl.textContent = currentlyAssignedCount + '名';
+            const statTotalEl = document.getElementById('stat-total'); if(statTotalEl) statTotalEl.textContent = eligibleTargetMembers.length + '名';
+            const statUnassignedEl = document.getElementById('stat-unassigned'); if(statUnassignedEl) statUnassignedEl.textContent = unassignedEligibleCount + '名';
+            const statAssignedEl = document.getElementById('stat-assigned'); if(statAssignedEl) statAssignedEl.textContent = assignedEligibleCount + '名';
 
             const unassignedListEl = document.getElementById('schedule-unassigned-list');
             if(unassignedListEl) {
@@ -2505,7 +2624,7 @@
 
             const dutyGrid = document.getElementById('schedule-duty-grid');
             if(dutyGrid) {
-                dutyGrid.innerHTML = ''; const eligibleParentsStaff = staffAndParents.filter(m => m.role !== 'family');
+                dutyGrid.innerHTML = ''; const eligibleParentsStaff = staffAndParents.filter(m => m.role !== 'family' && !(m.role === 'staff' && ['代表', '副代表'].includes(m.staffRole)));
                 if ((sched.dutyRoles || []).length === 0) { dutyGrid.innerHTML = '<div class="col-span-full text-xs text-slate-400">当番・お手伝い募集項目が設定されていません。</div>'; } 
                 else {
                     (sched.dutyRoles || []).forEach(role => {

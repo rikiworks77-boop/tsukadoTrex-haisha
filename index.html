@@ -1162,7 +1162,6 @@
                 if (val === 'all') dutyVal = '◯';
                 else if (val === 'am') dutyVal = '午前';
                 else if (val === 'pm') dutyVal = '午後';
-                else if (val === 'triangle') dutyVal = '調整中';
                 const sched = team.schedules.find(s => s.id === schedId);
                 const rolesToUpdate = sched ? (sched.dutyRoles || ['当番']) : ['当番', 'スコアラー', '球数カウント', '塁審', '自転車引率'];
                 rolesToUpdate.forEach(r => { team.dutyData[schedId][memberName].roles[r] = dutyVal; });
@@ -1191,7 +1190,7 @@
                 if(!team.parentAttendanceData) team.parentAttendanceData = {}; if(!team.parentAttendanceData[schedId]) team.parentAttendanceData[schedId] = {}; if(!team.parentAttendanceData[schedId][memberName]) team.parentAttendanceData[schedId][memberName] = { status: 'unentered', note: '' }; 
                 team.parentAttendanceData[schedId][memberName].note = val; 
             } else if (type === 'car') { 
-                if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][memberName]) team.carAttendanceData[schedId][memberName] = { status: 'absent', note: '' }; 
+                if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][memberName]) team.carAttendanceData[schedId][memberName] = { status: 'unentered', note: '' }; 
                 team.carAttendanceData[schedId][memberName].note = val; 
             } else { 
                 if(!team.attendanceData) team.attendanceData = {}; if(!team.attendanceData[schedId]) team.attendanceData[schedId] = {}; if(!team.attendanceData[schedId][memberName]) team.attendanceData[schedId][memberName] = { status: 'unentered', note: '' }; 
@@ -1202,7 +1201,7 @@
         
         window.updateCarAttendanceCell = function(carId, schedId, field, val) { 
             const team = window.appData.teams[window.appData.currentTeam]; 
-            if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][carId]) team.carAttendanceData[schedId][carId] = { status: 'absent' }; 
+            if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][carId]) team.carAttendanceData[schedId][carId] = { status: 'unentered' }; 
             team.carAttendanceData[schedId][carId][field] = val; 
             if (field === 'status' && val === 'double_circle') {
                 const sched = (team.schedules || []).find(s => s.id === schedId);
@@ -1257,14 +1256,14 @@
                 
                 parentsStaff.forEach(m => {
                     const labelStr = m.role === 'staff' ? `スタッフ (${m.staffRole})` : (m.role === 'parent' ? `保護者 (${m.grade}年・${m.parentType})` : m.role);
-                    let hasAnyAttendance = targetSchedules.some(s => { const attEntry = team.parentAttendanceData && team.parentAttendanceData[s.id] && team.parentAttendanceData[s.id][m.name]; return attEntry && !['absent', 'triangle'].includes(attEntry.status); });
+                    let hasAnyAttendance = targetSchedules.some(s => { const attEntry = team.parentAttendanceData && team.parentAttendanceData[s.id] && team.parentAttendanceData[s.id][m.name]; return attEntry && ['all', 'am', 'pm'].includes(attEntry.status); });
                     if(!hasAnyAttendance) return;
                     
                     html += `<tr class="hover:bg-slate-50"><td class="p-2.5 font-extrabold text-slate-900 sticky left-0 z-10 bg-white shadow-sm whitespace-nowrap">${m.name}<br><span class="text-[10px] text-slate-500 font-normal">${labelStr}</span></td>`;
                     
                     targetSchedules.forEach(s => {
                         const attEntry = team.parentAttendanceData && team.parentAttendanceData[s.id] && team.parentAttendanceData[s.id][m.name];
-                        const isAbsent = !attEntry || ['absent', 'triangle'].includes(attEntry.status);
+                        const isAbsent = !attEntry || !['all', 'am', 'pm'].includes(attEntry.status);
                         const attStatus = attEntry ? attEntry.status : 'absent';
                         
                         if(isAbsent) { 
@@ -1285,7 +1284,6 @@
                             let attBadge = '';
                             if(attStatus === 'am') attBadge = '<span class="text-[10px] text-indigo-600 font-bold mb-1">※出欠: 午前</span>';
                             else if(attStatus === 'pm') attBadge = '<span class="text-[10px] text-purple-600 font-bold mb-1">※出欠: 午後</span>';
-                            else if(attStatus === 'triangle') attBadge = '<span class="text-[10px] text-amber-600 font-bold mb-1">※出欠: 調整中</span>';
                             if(attBadge) html += attBadge;
 
                             allowed.forEach(roleName => {
@@ -1461,13 +1459,13 @@
                     teamMasterCars.forEach(car => {
                         cHtml += `<tr><td class="p-2.5 font-extrabold sticky left-0 z-10 bg-white shadow-sm whitespace-nowrap">${car.owner}号</td>`;
                         targetSchedules.forEach(s => {
-                            if(!team.carAttendanceData[s.id]) team.carAttendanceData[s.id] = {}; if(!team.carAttendanceData[s.id][car.id]) team.carAttendanceData[s.id][car.id] = { status: 'absent' };
-                            const curStatus = team.carAttendanceData[s.id][car.id].status || 'absent';
+                            if(!team.carAttendanceData[s.id]) team.carAttendanceData[s.id] = {}; if(!team.carAttendanceData[s.id][car.id]) team.carAttendanceData[s.id][car.id] = { status: 'unentered' };
+                            const curStatus = team.carAttendanceData[s.id][car.id].status || 'unentered';
                             const isCarActive = (s.tripTo && s.tripTo.cars && s.tripTo.cars.some(c => c.masterId === car.id && c.isActive)) || (s.isReturnDifferent && s.tripFrom && s.tripFrom.cars && s.tripFrom.cars.some(c => c.masterId === car.id && c.isActive));
                             const boxClass = isCarActive ? "bg-yellow-100 border-yellow-400 rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-md w-28 whitespace-nowrap ring-1 ring-yellow-500 mx-auto" : "bg-slate-50 border rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-sm w-28 whitespace-nowrap mx-auto";
                             const titleClass = isCarActive ? "font-extrabold text-yellow-900 truncate" : "font-extrabold text-slate-700 truncate";
                             const titleText = isCarActive ? "✔ 出動" : "車両可否";
-                            cHtml += `<td class="p-2 text-center border-l whitespace-nowrap align-middle"><div class="${boxClass}"><span class="${titleClass}">${titleText}</span><select onchange="window.updateCarAttendanceCell('${car.id}', '${s.id}', 'status', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="absent" ${curStatus==='absent'?'selected':''}>× 不可</option><option value="all" ${curStatus==='all'?'selected':''}>〇 出動可</option><option value="double_circle" ${curStatus==='double_circle'?'selected':''}>◎ 道具車可</option><option value="am" ${curStatus==='am'?'selected':''}>△ 午前可</option><option value="pm" ${curStatus==='pm'?'selected':''}>▲ 午後可</option><option value="self_only" ${curStatus==='self_only'?'selected':''}>自車移動</option></select></div></td>`;
+                            cHtml += `<td class="p-2 text-center border-l whitespace-nowrap align-middle"><div class="${boxClass}"><span class="${titleClass}">${titleText}</span><select onchange="window.updateCarAttendanceCell('${car.id}', '${s.id}', 'status', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="unentered" ${curStatus==='unentered'?'selected':''}>－ 未入力</option><option value="absent" ${curStatus==='absent'?'selected':''}>× 不可</option><option value="all" ${curStatus==='all'?'selected':''}>〇 出動可</option><option value="double_circle" ${curStatus==='double_circle'?'selected':''}>◎ 道具車可</option><option value="am" ${curStatus==='am'?'selected':''}>△ 午前可</option><option value="pm" ${curStatus==='pm'?'selected':''}>▲ 午後可</option><option value="self_only" ${curStatus==='self_only'?'selected':''}>自車移動</option></select></div></td>`;
                         });
                         const lastSchedId = targetSchedules.length > 0 ? targetSchedules[targetSchedules.length - 1].id : '';
                         const noteVal = (lastSchedId && team.carAttendanceData[lastSchedId] && team.carAttendanceData[lastSchedId][car.id]) ? (team.carAttendanceData[lastSchedId][car.id].note || '') : '';
@@ -1553,7 +1551,7 @@
         function syncActiveCarsToSchedule(sched, team) {
             const currentTeam = window.appData.currentTeam || 'A';
             const teamMasterCars = (window.appData.masterCars || []).filter(mc => mc.teams && mc.teams.includes(currentTeam));
-            const activeMasterCars = teamMasterCars.filter(mc => { const carAtt = team.carAttendanceData?.[sched.id]?.[mc.id]; return !(carAtt && (carAtt.status === 'absent' || carAtt.status === 'self_only')); });
+            const activeMasterCars = teamMasterCars.filter(mc => { const carAtt = team.carAttendanceData?.[sched.id]?.[mc.id]; return carAtt && ['all', 'double_circle', 'am', 'pm'].includes(carAtt.status); });
             const selfOnlyCars = teamMasterCars.filter(mc => { const carAtt = team.carAttendanceData?.[sched.id]?.[mc.id]; return carAtt && carAtt.status === 'self_only'; });
             const teamMembers = (window.appData.members || []).filter(m => m.teams && m.teams.includes(currentTeam) && !m.isKyubu);
 
@@ -1895,7 +1893,7 @@
             const getWeight = (schedId, memberName) => {
                 const att = team.parentAttendanceData?.[schedId]?.[memberName];
                 const status = att ? att.status : 'absent';
-                if (['am', 'pm', 'triangle'].includes(status)) return 0.5;
+                if (['am', 'pm'].includes(status)) return 0.5;
                 if (status === 'all') return 1.0;
                 return 0;
             };
@@ -2087,7 +2085,7 @@
             const teamMembers = (window.appData.members || []).filter(m => m.teams && m.teams.includes(window.appData.currentTeam) && !m.isKyubu);
             let dutyMembers = teamMembers.filter(m => { if(m.role !== 'parent') return false; const allowed = m.allowedDuties || ['当番', 'スコアラー', '球数カウント', '塁審', '自転車引率']; if(allowed.length === 1 && allowed[0] === 'NONE') return false; return allowed.includes('当番'); });
             let assignScores = {}; dutyMembers.forEach(m => assignScores[m.name] = 0);
-            const getWeight = (schedId, memberName) => { const att = team.parentAttendanceData?.[schedId]?.[memberName]; const status = att ? att.status : 'absent'; if (['am', 'pm', 'triangle'].includes(status)) return 0.5; if (status === 'all') return 1.0; return 0; };
+            const getWeight = (schedId, memberName) => { const att = team.parentAttendanceData?.[schedId]?.[memberName]; const status = att ? att.status : 'absent'; if (['am', 'pm'].includes(status)) return 0.5; if (status === 'all') return 1.0; return 0; };
             monthSchedules.forEach(s => { const assigned = s.dutyAssignments?.['当番'] || []; assigned.forEach(name => { if(assignScores[name] !== undefined) { assignScores[name] += getWeight(s.id, name); } }); });
             let doneMembers = []; let notDoneMembers = []; let maxMembers = [];
             dutyMembers.forEach(m => { 
@@ -2729,8 +2727,8 @@
                                 displayCount++;
                                 if(!team.dutyData[sched.id]) team.dutyData[sched.id] = {}; if(!team.dutyData[sched.id][m.name]) team.dutyData[sched.id][m.name] = { roles: {}, note: '' }; if(!team.dutyData[sched.id][m.name].roles) team.dutyData[sched.id][m.name].roles = {}; if(!team.dutyData[sched.id][m.name].roles[role]) team.dutyData[sched.id][m.name].roles[role] = '×';
                                 const req = team.dutyData[sched.id][m.name].roles[role]; let reqBadge = '';
-                                if(req === '◯') reqBadge = '<span class="text-[10px] bg-blue-100 text-blue-700 px-1 rounded border border-blue-200 whitespace-nowrap">希望◯</span>'; else if(req === '×') reqBadge = '<span class="text-[10px] bg-rose-50 text-rose-500 px-1 rounded border border-rose-200 whitespace-nowrap">× 不可</span>'; else if(req === '午前') reqBadge = '<span class="text-[10px] bg-indigo-50 text-indigo-600 px-1 rounded border border-indigo-200 whitespace-nowrap">午前</span>'; else if(req === '午後') reqBadge = '<span class="text-[10px] bg-purple-50 text-purple-600 px-1 rounded border border-purple-200 whitespace-nowrap">午後</span>'; else if(req === '調整中') reqBadge = '<span class="text-[10px] bg-amber-50 text-amber-600 px-1 rounded border border-amber-200 whitespace-nowrap">調整中</span>';
-                                const isAbsent = ['absent', 'triangle'].includes(team.parentAttendanceData?.[sched.id]?.[m.name]?.status || 'absent'); const absentBadge = isAbsent ? '<span class="text-[10px] text-rose-500 font-bold ml-1">(欠席)</span>' : '';
+                                if(req === '◯') reqBadge = '<span class="text-[10px] bg-blue-100 text-blue-700 px-1 rounded border border-blue-200 whitespace-nowrap">希望◯</span>'; else if(req === '×') reqBadge = '<span class="text-[10px] bg-rose-50 text-rose-500 px-1 rounded border border-rose-200 whitespace-nowrap">× 不可</span>'; else if(req === '午前') reqBadge = '<span class="text-[10px] bg-indigo-50 text-indigo-600 px-1 rounded border border-indigo-200 whitespace-nowrap">午前</span>'; else if(req === '午後') reqBadge = '<span class="text-[10px] bg-purple-50 text-purple-600 px-1 rounded border border-purple-200 whitespace-nowrap">午後</span>';
+                                const isAbsent = !['all', 'am', 'pm'].includes(team.parentAttendanceData?.[sched.id]?.[m.name]?.status || 'unentered'); const absentBadge = isAbsent ? '<span class="text-[10px] text-rose-500 font-bold ml-1">(欠席)</span>' : '';
                                 listDiv.innerHTML += `<label class="flex items-center justify-between gap-2 text-xs font-bold p-2 border rounded-lg cursor-pointer transition ${isAssigned ? 'bg-blue-100/50 border-blue-300' : 'bg-white border-slate-200 hover:bg-slate-100'}"><div class="flex items-center gap-2 overflow-hidden"><input type="checkbox" onchange="window.toggleDutyAssignment('${role}', '${m.name}', this.checked)" ${isAssigned ? 'checked' : ''} class="w-4 h-4 rounded text-blue-600 flex-shrink-0"><span class="truncate">${m.name} <span class="text-[10px] text-slate-400 font-normal">(${m.role==='staff'?'ｽﾀｯﾌ':m.grade+'年'})</span>${absentBadge}</span></div><div class="ml-2 flex-shrink-0">${reqBadge}</div></label>`;
                             }
                         });

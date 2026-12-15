@@ -1097,8 +1097,7 @@
                    `<option value="all" class="bg-emerald-50 text-emerald-800 font-bold" ${st==='all'?'selected':''}>〇 出席</option>` +
                    `<option value="absent" class="bg-rose-50 text-rose-800 font-bold" ${st==='absent'?'selected':''}>× 欠席</option>` +
                    `<option value="am" class="bg-emerald-50 text-emerald-800 font-bold" ${st==='am'?'selected':''}>△ 午前可</option>` +
-                   `<option value="pm" class="bg-emerald-50 text-emerald-800 font-bold" ${st==='pm'?'selected':''}>▲ 午後可</option>` +
-                   `<option value="triangle" class="bg-slate-100 text-slate-700 font-bold" ${st==='triangle'?'selected':''}>調整中</option>`;
+                   `<option value="pm" class="bg-emerald-50 text-emerald-800 font-bold" ${st==='pm'?'selected':''}>▲ 午後可</option>`;
         }
 
         function updateAttendanceCounterBadge(type, schedId, grade = '') {
@@ -1192,7 +1191,7 @@
                 if(!team.parentAttendanceData) team.parentAttendanceData = {}; if(!team.parentAttendanceData[schedId]) team.parentAttendanceData[schedId] = {}; if(!team.parentAttendanceData[schedId][memberName]) team.parentAttendanceData[schedId][memberName] = { status: 'unentered', note: '' }; 
                 team.parentAttendanceData[schedId][memberName].note = val; 
             } else if (type === 'car') { 
-                if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][memberName]) team.carAttendanceData[schedId][memberName] = { status: 'unentered', note: '' }; 
+                if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][memberName]) team.carAttendanceData[schedId][memberName] = { status: 'absent', note: '' }; 
                 team.carAttendanceData[schedId][memberName].note = val; 
             } else { 
                 if(!team.attendanceData) team.attendanceData = {}; if(!team.attendanceData[schedId]) team.attendanceData[schedId] = {}; if(!team.attendanceData[schedId][memberName]) team.attendanceData[schedId][memberName] = { status: 'unentered', note: '' }; 
@@ -1203,7 +1202,7 @@
         
         window.updateCarAttendanceCell = function(carId, schedId, field, val) { 
             const team = window.appData.teams[window.appData.currentTeam]; 
-            if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][carId]) team.carAttendanceData[schedId][carId] = { status: 'unentered' }; 
+            if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][carId]) team.carAttendanceData[schedId][carId] = { status: 'absent' }; 
             team.carAttendanceData[schedId][carId][field] = val; 
             if (field === 'status' && val === 'double_circle') {
                 const sched = (team.schedules || []).find(s => s.id === schedId);
@@ -1295,7 +1294,7 @@
                                 const isAssigned = (s.dutyAssignments && s.dutyAssignments[roleName] && s.dutyAssignments[roleName].includes(m.name));
                                 const boxClass = isAssigned ? "bg-yellow-100 border-yellow-400 rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-md w-28 whitespace-nowrap ring-1 ring-yellow-500" : "bg-slate-50 border rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-sm w-28 whitespace-nowrap";
                                 const titleClass = isAssigned ? "font-extrabold text-yellow-900 truncate" : "font-extrabold text-slate-700 truncate";
-                                html += `<div class="${boxClass}"><span class="${titleClass}">✔ ${roleName}</span><select onchange="window.updateDutyCell('${m.name}', '${s.id}', '${roleName}', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="×" ${curVal==='×'?'selected':''}>✕ 不可</option><option value="◯" ${curVal==='◯'?'selected':''}>〇 終日可</option><option value="午前" ${curVal==='午前'?'selected':''}>△ 午前可</option><option value="午後" ${curVal==='午後'?'selected':''}>▲ 午後可</option><option value="調整中" ${curVal==='調整中'?'selected':''}>調整中</option></select></div>`;
+                                html += `<div class="${boxClass}"><span class="${titleClass}">✔ ${roleName}</span><select onchange="window.updateDutyCell('${m.name}', '${s.id}', '${roleName}', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="×" ${curVal==='×'?'selected':''}>✕ 不可</option><option value="◯" ${curVal==='◯'?'selected':''}>〇 終日可</option><option value="午前" ${curVal==='午前'?'selected':''}>△ 午前可</option><option value="午後" ${curVal==='午後'?'selected':''}>▲ 午後可</option></select></div>`;
                             });
                             html += `</div></td>`;
                         }
@@ -1459,27 +1458,16 @@
                     let cHtml = '<table class="min-w-max w-full text-left border-collapse text-xs bg-white"><thead><tr class="bg-slate-100 border-b text-slate-700"><th class="p-2.5 font-black sticky left-0 top-0 z-30 bg-slate-100 shadow-sm whitespace-nowrap">車両</th>';
                     targetSchedules.forEach(s => { cHtml += `<th class="p-2.5 text-center whitespace-nowrap sticky top-0 z-20 bg-slate-100 border-l">${formatDateWithDay(s.date)}</th>`; });
                     cHtml += '<th class="p-2.5 text-center sticky top-0 z-20 bg-slate-200 border-l font-bold whitespace-nowrap">備考</th></tr></thead><tbody class="divide-y">';
-                    const getCarSelectClass = (st) => {
-                        const base = "border rounded px-1.5 py-1 font-bold outline-none text-center text-xs transition-colors ";
-                        if (!st || st === 'unentered') return base + "bg-amber-50 text-amber-800 border-amber-300";
-                        if (['all', 'double_circle'].includes(st)) return base + "bg-emerald-50 text-emerald-800 border-emerald-300";
-                        if (['am', 'pm'].includes(st)) return base + "bg-sky-50 text-sky-800 border-sky-300";
-                        if (st === 'self_only') return base + "bg-indigo-50 text-indigo-800 border-indigo-300";
-                        if (st === 'triangle') return base + "bg-purple-50 text-purple-800 border-purple-300";
-                        if (st === 'absent') return base + "bg-rose-50 text-rose-800 border-rose-300";
-                        return base + "bg-white text-slate-800";
-                    };
                     teamMasterCars.forEach(car => {
                         cHtml += `<tr><td class="p-2.5 font-extrabold sticky left-0 z-10 bg-white shadow-sm whitespace-nowrap">${car.owner}号</td>`;
                         targetSchedules.forEach(s => {
-                            if(!team.carAttendanceData[s.id]) team.carAttendanceData[s.id] = {}; if(!team.carAttendanceData[s.id][car.id]) team.carAttendanceData[s.id][car.id] = { status: 'unentered' };
-                            const curStatus = team.carAttendanceData[s.id][car.id].status || 'unentered';
+                            if(!team.carAttendanceData[s.id]) team.carAttendanceData[s.id] = {}; if(!team.carAttendanceData[s.id][car.id]) team.carAttendanceData[s.id][car.id] = { status: 'absent' };
+                            const curStatus = team.carAttendanceData[s.id][car.id].status || 'absent';
                             const isCarActive = (s.tripTo && s.tripTo.cars && s.tripTo.cars.some(c => c.masterId === car.id && c.isActive)) || (s.isReturnDifferent && s.tripFrom && s.tripFrom.cars && s.tripFrom.cars.some(c => c.masterId === car.id && c.isActive));
                             const boxClass = isCarActive ? "bg-yellow-100 border-yellow-400 rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-md w-28 whitespace-nowrap ring-1 ring-yellow-500 mx-auto" : "bg-slate-50 border rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-sm w-28 whitespace-nowrap mx-auto";
                             const titleClass = isCarActive ? "font-extrabold text-yellow-900 truncate" : "font-extrabold text-slate-700 truncate";
                             const titleText = isCarActive ? "✔ 出動" : "車両可否";
-                            const carSelCls = getCarSelectClass(curStatus);
-                            cHtml += `<td class="p-2 text-center border-l whitespace-nowrap align-middle"><div class="${boxClass}"><span class="${titleClass}">${titleText}</span><select onchange="window.updateCarAttendanceCell('${car.id}', '${s.id}', 'status', this.value)" class="${carSelCls}"><option value="unentered" class="bg-amber-50 text-amber-800 font-bold" ${curStatus==='unentered'?'selected':''}>－ 未入力</option><option value="absent" class="bg-rose-50 text-rose-800 font-bold" ${curStatus==='absent'?'selected':''}>× 不可</option><option value="all" class="bg-emerald-50 text-emerald-800 font-bold" ${curStatus==='all'?'selected':''}>〇 出動可</option><option value="double_circle" class="bg-emerald-50 text-emerald-800 font-bold" ${curStatus==='double_circle'?'selected':''}>◎ 道具車可</option><option value="am" class="bg-sky-50 text-sky-800 font-bold" ${curStatus==='am'?'selected':''}>△ 午前可</option><option value="pm" class="bg-sky-50 text-sky-800 font-bold" ${curStatus==='pm'?'selected':''}>▲ 午後可</option><option value="self_only" class="bg-indigo-50 text-indigo-800 font-bold" ${curStatus==='self_only'?'selected':''}>自車移動</option><option value="triangle" class="bg-purple-50 text-purple-800 font-bold" ${curStatus==='triangle'?'selected':''}>調整中</option></select></div></td>`;
+                            cHtml += `<td class="p-2 text-center border-l whitespace-nowrap align-middle"><div class="${boxClass}"><span class="${titleClass}">${titleText}</span><select onchange="window.updateCarAttendanceCell('${car.id}', '${s.id}', 'status', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="absent" ${curStatus==='absent'?'selected':''}>× 不可</option><option value="all" ${curStatus==='all'?'selected':''}>〇 出動可</option><option value="double_circle" ${curStatus==='double_circle'?'selected':''}>◎ 道具車可</option><option value="am" ${curStatus==='am'?'selected':''}>△ 午前可</option><option value="pm" ${curStatus==='pm'?'selected':''}>▲ 午後可</option><option value="self_only" ${curStatus==='self_only'?'selected':''}>自車移動</option></select></div></td>`;
                         });
                         const lastSchedId = targetSchedules.length > 0 ? targetSchedules[targetSchedules.length - 1].id : '';
                         const noteVal = (lastSchedId && team.carAttendanceData[lastSchedId] && team.carAttendanceData[lastSchedId][car.id]) ? (team.carAttendanceData[lastSchedId][car.id].note || '') : '';
@@ -1565,7 +1553,7 @@
         function syncActiveCarsToSchedule(sched, team) {
             const currentTeam = window.appData.currentTeam || 'A';
             const teamMasterCars = (window.appData.masterCars || []).filter(mc => mc.teams && mc.teams.includes(currentTeam));
-            const activeMasterCars = teamMasterCars.filter(mc => { const carAtt = team.carAttendanceData?.[sched.id]?.[mc.id]; return !(carAtt && (carAtt.status === 'unentered' || carAtt.status === 'absent' || carAtt.status === 'self_only')); });
+            const activeMasterCars = teamMasterCars.filter(mc => { const carAtt = team.carAttendanceData?.[sched.id]?.[mc.id]; return !(carAtt && (carAtt.status === 'absent' || carAtt.status === 'self_only')); });
             const selfOnlyCars = teamMasterCars.filter(mc => { const carAtt = team.carAttendanceData?.[sched.id]?.[mc.id]; return carAtt && carAtt.status === 'self_only'; });
             const teamMembers = (window.appData.members || []).filter(m => m.teams && m.teams.includes(currentTeam) && !m.isKyubu);
 

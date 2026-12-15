@@ -1091,6 +1091,37 @@
             return base + "bg-slate-100 text-slate-700 border-slate-300";
         }
 
+        function getDutySelectClass(val) {
+            const base = "border rounded px-1.5 py-1 font-bold outline-none text-center text-xs shadow-sm transition-colors ";
+            if (!val || val === 'unentered') {
+                return base + "bg-amber-50 text-amber-800 border-amber-300";
+            }
+            if (['◯', '午前', '午後'].includes(val)) {
+                return base + "bg-emerald-50 text-emerald-800 border-emerald-400";
+            }
+            if (val === '×') {
+                return base + "bg-rose-50 text-rose-800 border-rose-300";
+            }
+            return base + "bg-slate-100 text-slate-700 border-slate-300";
+        }
+
+        function getCarSelectClass(status) {
+            const base = "border rounded px-1.5 py-1 font-bold outline-none text-center text-xs shadow-sm transition-colors ";
+            if (!status || status === 'unentered') {
+                return base + "bg-amber-50 text-amber-800 border-amber-300";
+            }
+            if (['all', 'double_circle', 'am', 'pm'].includes(status)) {
+                return base + "bg-emerald-50 text-emerald-800 border-emerald-400";
+            }
+            if (status === 'absent') {
+                return base + "bg-rose-50 text-rose-800 border-rose-300";
+            }
+            if (status === 'self_only') {
+                return base + "bg-indigo-50 text-indigo-800 border-indigo-300";
+            }
+            return base + "bg-slate-100 text-slate-700 border-slate-300";
+        }
+
         function buildAttendanceOptionsHtml(curStatus) {
             const st = curStatus || 'unentered';
             return `<option value="unentered" class="bg-amber-50 text-amber-800 font-bold" ${st==='unentered'?'selected':''}>－ 未入力</option>` +
@@ -1158,19 +1189,21 @@
                 if(!team.dutyData[schedId]) team.dutyData[schedId] = {};
                 if(!team.dutyData[schedId][memberName]) team.dutyData[schedId][memberName] = { roles: {}, note: '' };
                 if(!team.dutyData[schedId][memberName].roles) team.dutyData[schedId][memberName].roles = {};
-                let dutyVal = '×';
+                let dutyVal = 'unentered';
                 if (val === 'all') dutyVal = '◯';
                 else if (val === 'am') dutyVal = '午前';
                 else if (val === 'pm') dutyVal = '午後';
+                else if (val === 'absent') dutyVal = '×';
                 const sched = team.schedules.find(s => s.id === schedId);
-                const rolesToUpdate = sched ? (sched.dutyRoles || ['当番']) : ['当番', 'スコアラー', '球数カウント', '塁審', '自転車引率'];
-                rolesToUpdate.forEach(r => { team.dutyData[schedId][memberName].roles[r] = dutyVal; });
+                const rolesSet = new Set(sched && sched.dutyRoles ? sched.dutyRoles : ['当番', 'スコアラー', '球数カウント', '塁審', '自転車引率']);
+                rolesSet.add('当番');
+                rolesSet.forEach(r => { team.dutyData[schedId][memberName].roles[r] = dutyVal; });
             }
             window.saveDataOnly(); 
             if (type === 'parent') { window.renderParentDutyTable(); }
         };
         
-        window.updateDutyCell = function(memberName, schedId, roleName, val) { 
+        window.updateDutyCell = function(memberName, schedId, roleName, val, selectEl = null) { 
             const team = window.appData.teams[window.appData.currentTeam]; 
             if(!team.dutyData) team.dutyData = {}; 
             if(!team.dutyData[schedId]) team.dutyData[schedId] = {}; 
@@ -1178,6 +1211,31 @@
             const entry = team.dutyData[schedId][memberName]; 
             if (!entry.roles) entry.roles = {}; 
             entry.roles[roleName] = val; 
+            if (selectEl) {
+                selectEl.className = getDutySelectClass(val);
+            }
+            if (roleName === '当番') {
+                if (!team.parentAttendanceData) team.parentAttendanceData = {};
+                if (!team.parentAttendanceData[schedId]) team.parentAttendanceData[schedId] = {};
+                if (!team.parentAttendanceData[schedId][memberName]) team.parentAttendanceData[schedId][memberName] = { status: 'unentered', note: '' };
+                let attStatus = 'unentered';
+                if (val === '◯') attStatus = 'all';
+                else if (val === '午前') attStatus = 'am';
+                else if (val === '午後') attStatus = 'pm';
+                else if (val === '×') attStatus = 'absent';
+                team.parentAttendanceData[schedId][memberName].status = attStatus;
+                const attSel = document.getElementById(`parent-att-select-${schedId}-${encodeURIComponent(memberName)}`);
+                if (attSel) {
+                    attSel.value = attStatus;
+                    attSel.className = getAttendanceSelectClass(attStatus);
+                }
+                updateAttendanceCounterBadge('parent', schedId);
+                if (attStatus === 'absent') {
+                    window.saveDataOnly();
+                    window.renderParentDutyTable();
+                    return;
+                }
+            }
             window.saveDataOnly(); 
         };
         
@@ -1199,10 +1257,13 @@
             window.saveDataOnly(); 
         };
         
-        window.updateCarAttendanceCell = function(carId, schedId, field, val) { 
+        window.updateCarAttendanceCell = function(carId, schedId, field, val, selectEl = null) { 
             const team = window.appData.teams[window.appData.currentTeam]; 
             if(!team.carAttendanceData) team.carAttendanceData = {}; if(!team.carAttendanceData[schedId]) team.carAttendanceData[schedId] = {}; if(!team.carAttendanceData[schedId][carId]) team.carAttendanceData[schedId][carId] = { status: 'unentered' }; 
-            team.carAttendanceData[schedId][carId][field] = val; 
+            team.carAttendanceData[schedId][carId][field] = val;
+            if (field === 'status' && selectEl) {
+                selectEl.className = getCarSelectClass(val);
+            } 
             if (field === 'status' && val === 'double_circle') {
                 const sched = (team.schedules || []).find(s => s.id === schedId);
                 const mc = (window.appData.masterCars || []).find(m => m.id === carId);
@@ -1286,13 +1347,18 @@
                             else if(attStatus === 'pm') attBadge = '<span class="text-[10px] text-purple-600 font-bold mb-1">※出欠: 午後</span>';
                             if(attBadge) html += attBadge;
 
+                            const expectedDutyFromAtt = attStatus === 'all' ? '◯' : (attStatus === 'am' ? '午前' : (attStatus === 'pm' ? '午後' : 'unentered'));
                             allowed.forEach(roleName => {
-                                if(!entry.roles[roleName]) entry.roles[roleName] = '×';
-                                const curVal = entry.roles[roleName] || '×';
+                                if(!entry.roles[roleName]) entry.roles[roleName] = 'unentered';
+                                if (roleName === '当番' && entry.roles[roleName] === 'unentered' && expectedDutyFromAtt !== 'unentered') {
+                                    entry.roles[roleName] = expectedDutyFromAtt;
+                                }
+                                const curVal = entry.roles[roleName] || 'unentered';
                                 const isAssigned = (s.dutyAssignments && s.dutyAssignments[roleName] && s.dutyAssignments[roleName].includes(m.name));
                                 const boxClass = isAssigned ? "bg-yellow-100 border-yellow-400 rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-md w-28 whitespace-nowrap ring-1 ring-yellow-500" : "bg-slate-50 border rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-sm w-28 whitespace-nowrap";
                                 const titleClass = isAssigned ? "font-extrabold text-yellow-900 truncate" : "font-extrabold text-slate-700 truncate";
-                                html += `<div class="${boxClass}"><span class="${titleClass}">✔ ${roleName}</span><select onchange="window.updateDutyCell('${m.name}', '${s.id}', '${roleName}', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="×" ${curVal==='×'?'selected':''}>✕ 不可</option><option value="◯" ${curVal==='◯'?'selected':''}>〇 終日可</option><option value="午前" ${curVal==='午前'?'selected':''}>△ 午前可</option><option value="午後" ${curVal==='午後'?'selected':''}>▲ 午後可</option></select></div>`;
+                                const dutySelCls = getDutySelectClass(curVal);
+                                html += `<div class="${boxClass}"><span class="${titleClass}">✔ ${roleName}</span><select onchange="window.updateDutyCell('${m.name}', '${s.id}', '${roleName}', this.value, this)" class="${dutySelCls}"><option value="unentered" class="bg-amber-50 text-amber-800 font-bold" ${curVal==='unentered'?'selected':''}>－ 未入力</option><option value="◯" class="bg-emerald-50 text-emerald-800 font-bold" ${curVal==='◯'?'selected':''}>〇 終日可</option><option value="×" class="bg-rose-50 text-rose-800 font-bold" ${curVal==='×'?'selected':''}>✕ 不可</option><option value="午前" class="bg-emerald-50 text-emerald-800 font-bold" ${curVal==='午前'?'selected':''}>△ 午前可</option><option value="午後" class="bg-emerald-50 text-emerald-800 font-bold" ${curVal==='午後'?'selected':''}>▲ 午後可</option></select></div>`;
                             });
                             html += `</div></td>`;
                         }
@@ -1425,7 +1491,7 @@
                         targetSchedules.forEach(s => {
                             const curStatus = team.parentAttendanceData?.[s.id]?.[m.name]?.status || 'unentered';
                             const selCls = getAttendanceSelectClass(curStatus);
-                            pHtml += `<td class="p-2 text-center border-l whitespace-nowrap"><select onchange="window.updateAttendanceCell('${m.name}', '${s.id}', 'status', this.value, 'parent', this)" class="${selCls}">${buildAttendanceOptionsHtml(curStatus)}</select></td>`;
+                            pHtml += `<td class="p-2 text-center border-l whitespace-nowrap"><select id="parent-att-select-${s.id}-${encodeURIComponent(m.name)}" onchange="window.updateAttendanceCell('${m.name}', '${s.id}', 'status', this.value, 'parent', this)" class="${selCls}">${buildAttendanceOptionsHtml(curStatus)}</select></td>`;
                         });
                         const lastSchedId = targetSchedules.length > 0 ? targetSchedules[targetSchedules.length - 1].id : '';
                         const noteVal = (lastSchedId && team.parentAttendanceData && team.parentAttendanceData[lastSchedId] && team.parentAttendanceData[lastSchedId][m.name]) ? (team.parentAttendanceData[lastSchedId][m.name].note || '') : '';
@@ -1465,7 +1531,8 @@
                             const boxClass = isCarActive ? "bg-yellow-100 border-yellow-400 rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-md w-28 whitespace-nowrap ring-1 ring-yellow-500 mx-auto" : "bg-slate-50 border rounded-lg p-1.5 flex flex-col gap-1 text-[11px] shadow-sm w-28 whitespace-nowrap mx-auto";
                             const titleClass = isCarActive ? "font-extrabold text-yellow-900 truncate" : "font-extrabold text-slate-700 truncate";
                             const titleText = isCarActive ? "✔ 出動" : "車両可否";
-                            cHtml += `<td class="p-2 text-center border-l whitespace-nowrap align-middle"><div class="${boxClass}"><span class="${titleClass}">${titleText}</span><select onchange="window.updateCarAttendanceCell('${car.id}', '${s.id}', 'status', this.value)" class="bg-white border rounded px-1.5 py-1 font-bold outline-none text-center text-xs text-slate-800"><option value="unentered" ${curStatus==='unentered'?'selected':''}>－ 未入力</option><option value="absent" ${curStatus==='absent'?'selected':''}>× 不可</option><option value="all" ${curStatus==='all'?'selected':''}>〇 出動可</option><option value="double_circle" ${curStatus==='double_circle'?'selected':''}>◎ 道具車可</option><option value="am" ${curStatus==='am'?'selected':''}>△ 午前可</option><option value="pm" ${curStatus==='pm'?'selected':''}>▲ 午後可</option><option value="self_only" ${curStatus==='self_only'?'selected':''}>自車移動</option></select></div></td>`;
+                            const carSelCls = getCarSelectClass(curStatus);
+                            cHtml += `<td class="p-2 text-center border-l whitespace-nowrap align-middle"><div class="${boxClass}"><span class="${titleClass}">${titleText}</span><select onchange="window.updateCarAttendanceCell('${car.id}', '${s.id}', 'status', this.value, this)" class="${carSelCls}"><option value="unentered" class="bg-amber-50 text-amber-800 font-bold" ${curStatus==='unentered'?'selected':''}>－ 未入力</option><option value="absent" class="bg-rose-50 text-rose-800 font-bold" ${curStatus==='absent'?'selected':''}>× 不可</option><option value="all" class="bg-emerald-50 text-emerald-800 font-bold" ${curStatus==='all'?'selected':''}>〇 出動可</option><option value="double_circle" class="bg-emerald-50 text-emerald-800 font-bold" ${curStatus==='double_circle'?'selected':''}>◎ 道具車可</option><option value="am" class="bg-emerald-50 text-emerald-800 font-bold" ${curStatus==='am'?'selected':''}>△ 午前可</option><option value="pm" class="bg-emerald-50 text-emerald-800 font-bold" ${curStatus==='pm'?'selected':''}>▲ 午後可</option><option value="self_only" class="bg-indigo-50 text-indigo-800 font-bold" ${curStatus==='self_only'?'selected':''}>自車移動</option></select></div></td>`;
                         });
                         const lastSchedId = targetSchedules.length > 0 ? targetSchedules[targetSchedules.length - 1].id : '';
                         const noteVal = (lastSchedId && team.carAttendanceData[lastSchedId] && team.carAttendanceData[lastSchedId][car.id]) ? (team.carAttendanceData[lastSchedId][car.id].note || '') : '';
@@ -2725,9 +2792,9 @@
                             if (m.role === 'staff' && !isStaffAllowedRole && !isAssigned) return;
                             if (isAtt || isAssigned) {
                                 displayCount++;
-                                if(!team.dutyData[sched.id]) team.dutyData[sched.id] = {}; if(!team.dutyData[sched.id][m.name]) team.dutyData[sched.id][m.name] = { roles: {}, note: '' }; if(!team.dutyData[sched.id][m.name].roles) team.dutyData[sched.id][m.name].roles = {}; if(!team.dutyData[sched.id][m.name].roles[role]) team.dutyData[sched.id][m.name].roles[role] = '×';
+                                if(!team.dutyData[sched.id]) team.dutyData[sched.id] = {}; if(!team.dutyData[sched.id][m.name]) team.dutyData[sched.id][m.name] = { roles: {}, note: '' }; if(!team.dutyData[sched.id][m.name].roles) team.dutyData[sched.id][m.name].roles = {}; if(!team.dutyData[sched.id][m.name].roles[role]) team.dutyData[sched.id][m.name].roles[role] = 'unentered';
                                 const req = team.dutyData[sched.id][m.name].roles[role]; let reqBadge = '';
-                                if(req === '◯') reqBadge = '<span class="text-[10px] bg-blue-100 text-blue-700 px-1 rounded border border-blue-200 whitespace-nowrap">希望◯</span>'; else if(req === '×') reqBadge = '<span class="text-[10px] bg-rose-50 text-rose-500 px-1 rounded border border-rose-200 whitespace-nowrap">× 不可</span>'; else if(req === '午前') reqBadge = '<span class="text-[10px] bg-indigo-50 text-indigo-600 px-1 rounded border border-indigo-200 whitespace-nowrap">午前</span>'; else if(req === '午後') reqBadge = '<span class="text-[10px] bg-purple-50 text-purple-600 px-1 rounded border border-purple-200 whitespace-nowrap">午後</span>';
+                                if(req === '◯') reqBadge = '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1 rounded border border-emerald-300 whitespace-nowrap">希望◯</span>'; else if(req === '×') reqBadge = '<span class="text-[10px] bg-rose-50 text-rose-700 px-1 rounded border border-rose-200 whitespace-nowrap">× 不可</span>'; else if(req === '午前') reqBadge = '<span class="text-[10px] bg-emerald-50 text-emerald-700 px-1 rounded border border-emerald-200 whitespace-nowrap">午前</span>'; else if(req === '午後') reqBadge = '<span class="text-[10px] bg-emerald-50 text-emerald-700 px-1 rounded border border-emerald-200 whitespace-nowrap">午後</span>'; else reqBadge = '<span class="text-[10px] bg-amber-50 text-amber-800 px-1 rounded border border-amber-300 whitespace-nowrap">－ 未入力</span>';
                                 const isAbsent = !['all', 'am', 'pm'].includes(team.parentAttendanceData?.[sched.id]?.[m.name]?.status || 'unentered'); const absentBadge = isAbsent ? '<span class="text-[10px] text-rose-500 font-bold ml-1">(欠席)</span>' : '';
                                 listDiv.innerHTML += `<label class="flex items-center justify-between gap-2 text-xs font-bold p-2 border rounded-lg cursor-pointer transition ${isAssigned ? 'bg-blue-100/50 border-blue-300' : 'bg-white border-slate-200 hover:bg-slate-100'}"><div class="flex items-center gap-2 overflow-hidden"><input type="checkbox" onchange="window.toggleDutyAssignment('${role}', '${m.name}', this.checked)" ${isAssigned ? 'checked' : ''} class="w-4 h-4 rounded text-blue-600 flex-shrink-0"><span class="truncate">${m.name} <span class="text-[10px] text-slate-400 font-normal">(${m.role==='staff'?'ｽﾀｯﾌ':m.grade+'年'})</span>${absentBadge}</span></div><div class="ml-2 flex-shrink-0">${reqBadge}</div></label>`;
                             }
